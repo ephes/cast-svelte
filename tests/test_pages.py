@@ -365,7 +365,7 @@ def test_a_post_shows_small_pictures_from_the_site(client, episode):
     assert client.get(small)["Content-Type"] == "image/webp"
     poster = one(r'poster="(/pictures/poster/[^"]*)"', html)
     assert client.get(poster)["Content-Type"] == "image/webp"
-    assert 'width="960" height="640"' in one(r"<video ([^>]*)>", html)  # keeps the place until the poster is there
+    assert 'width="3000" height="2000"' in one(r"<video ([^>]*)>", html)  # keeps the place until the poster is there
 
     # The player leads the page of an episode, so its first image is not the first thing on a phone.
     html = get(client, episode.url)
