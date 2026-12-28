@@ -1,0 +1,31 @@
+{% load cast_svelte_tags i18n %}
+<section class="sv-way{% if way.id == "email" %} sv-newsletter{% endif %}">
+  <h2 id="{{ way.id }}" class="sv-section {{ way.color }}">{{ way.title }}</h2>
+  {% if way.id == "app" %}
+    <ul class="sv-links">
+      {% for link in options.platforms %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
+    </ul>
+  {% elif way.id == "feed" %}
+    <p>{% translate "Copy this address into your podcast app." context "cast-svelte" %}</p>
+    {% for feed in podcast_feeds %}
+      {% if feed.format == options.formats.0 %}{% include "./_feed.html" with feed_name=feed.format_label rss=feed.rss_url %}{% endif %}
+    {% endfor %}
+    <h3>{% translate "All formats" context "cast-svelte" %}</h3>
+    <ul class="sv-formats">
+      {% for feed in podcast_feeds %}
+        {% if feed.format in options.formats %}
+          <li><span>{{ feed.format_label }}</span><a href="{{ feed.rss_url }}">RSS<span class="sv-hidden"> {{ feed.format_label }}</span></a><a href="{{ feed.atom_url }}">Atom<span class="sv-hidden"> {{ feed.format_label }}</span></a></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% elif way.id == "email" %}
+    {{ newsletter_form }}
+  {% elif way.id == "reader" %}
+    <p>{% translate "A feed reader collects new posts from the sites you follow." context "cast-svelte" %}</p>
+    {% include "./_feed.html" with feed_name="Blog" rss=blog_feed_url atom=blog_atom_feed_url %}
+  {% elif way.id == "follow" %}
+    <ul class="sv-links">
+      {% for link in options.follow %}<li><a href="{{ link.url }}"{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.label }}</a></li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>

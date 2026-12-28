@@ -18,7 +18,7 @@ from cast_svelte.body import mark_sections, prepare_body
 from cast_svelte.facets import filter_options, month_names
 from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
-from cast_svelte.subscribe import subscribe_options
+from cast_svelte.subscribe import subscribe_options, ways_to_subscribe
 from cast_svelte.texts import translated_texts
 
 THEME = "svelte"
@@ -439,6 +439,36 @@ def svelte_chapters(payload: dict[str, Any]) -> list[dict[str, Any]]:
         {**chapter, "color": color_of.get(number, "c"), "seek": seek_value(chapter["start"])}
         for number, chapter in enumerate(chapters, 1)
     ]
+
+
+@register.simple_tag(takes_context=True)
+def svelte_ways(context: Context, options: dict[str, Any], newsletter_form: str) -> dict[str, Any]:
+    """The ways to subscribe, and the mobile that leads to them when there are several."""
+    ways = ways_to_subscribe(
+        # The feeds come from django-cast's view, and only podcasts have them.
+        options if context.get("podcast_feeds") else {**options, "formats": []},
+        has_newsletter=bool(newsletter_form),
+        has_blog_feed=bool(context.get("blog_feed_url")),
+    )
+    leaves = []
+    for way in ways:
+        # Who speaks the visible label of a leaf reaches it, so its name contains the label.
+        name = (
+            way["title"] if way["label"].casefold() in way["title"].casefold() else f"{way['label']}: {way['title']}"
+        )
+        leaves.append(Leaf(way["weight"], name, f"#{way['id']}", way["label"]))
+    for way, color in zip(ways, leaf_colors(leaves, limit=0), strict=True):
+        way["color"] = color
+    result = {
+        "first": ways[:1],
+        "others": ways[1:],
+        "name": pgettext("cast-svelte", "Ways to subscribe"),
+        "mobile": "",
+    }
+    if len(ways) > 1:
+        drawing = {"large": True, "centered": True, "font_size": 30, "limit": 0, "scale": 3300, "shape": 1.6}
+        result["mobile"] = mark_safe(mobile(leaves, 620, element_id="sv-ways", name=result["name"], **drawing))
+    return result
 
 
 @register.simple_tag

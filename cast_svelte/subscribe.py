@@ -110,3 +110,44 @@ def subscribe_options(blog: Any, follow_links: dict[str, str] | None, *, all_for
             if (url := safe_link(links.get(key), allow_mailto=key == "email"))
         ],
     }
+
+
+def ways_to_subscribe(options: dict[str, Any], *, has_newsletter: bool, has_blog_feed: bool) -> list[dict[str, Any]]:
+    """The sections of the page to subscribe, each with the weight and the short label of its leaf."""
+    is_podcast = options["is_podcast"]
+    ways = [
+        (
+            "app",
+            options["platforms"],
+            6,
+            pgettext("cast-svelte", "App"),
+            pgettext("cast-svelte", "Listen in your podcast app"),
+        ),
+        (
+            "feed",
+            options["formats"],
+            4,
+            pgettext("cast-svelte", "Feed"),
+            pgettext("cast-svelte", "Use the feed in any other app"),
+        ),
+        ("email", has_newsletter, 3, pgettext("cast-svelte", "Email"), pgettext("cast-svelte", "By email")),
+        (
+            "reader",
+            has_blog_feed,
+            2 if is_podcast else 4,
+            pgettext("cast-svelte", "Reader"),
+            pgettext("cast-svelte", "In a feed reader"),
+        ),
+        (
+            "follow",
+            options["follow"],
+            3,
+            pgettext("cast-svelte", "Social"),
+            pgettext("cast-svelte", "Follow us") if is_podcast else pgettext("cast-svelte", "Follow"),
+        ),
+    ]
+    return [
+        {"id": key, "weight": weight, "label": label, "title": title}
+        for key, is_there, weight, label, title in ways
+        if is_there
+    ]

@@ -24,6 +24,56 @@ msgctxt "cast-svelte"
 msgid "Email"
 msgstr "E-Mail"
 
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "App"
+msgstr "App"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Listen in your podcast app"
+msgstr "In deiner Podcast-App hören"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Feed"
+msgstr "Feed"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Use the feed in any other app"
+msgstr "Den Feed in einer anderen App nutzen"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "By email"
+msgstr "Per E-Mail"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Reader"
+msgstr "Reader"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "In a feed reader"
+msgstr "Im Feedreader"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Social"
+msgstr "Social"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Follow us"
+msgstr "Uns folgen"
+
+#: subscribe.py templates/cast/svelte/_footer.html
+msgctxt "cast-svelte"
+msgid "Follow"
+msgstr "Folgen"
+
 #: templates/cast/svelte/400.html
 msgctxt "cast-svelte"
 msgid "Bad request"
@@ -214,11 +264,6 @@ msgctxt "cast-svelte"
 msgid "Find a tag"
 msgstr "Schlagwort finden"
 
-#: templates/cast/svelte/_footer.html templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "Follow"
-msgstr "Folgen"
-
 #: templates/cast/svelte/_footer.html templates/cast/svelte/_header.html
 #: templates/cast/svelte/feed_detail.html
 msgctxt "cast-svelte"
@@ -312,6 +357,21 @@ msgctxt "cast-svelte"
 msgid "Open the transcript as a page"
 msgstr "Transkript als eigene Seite öffnen"
 
+#: templates/cast/svelte/_way.html
+msgctxt "cast-svelte"
+msgid "Copy this address into your podcast app."
+msgstr "Kopiere diese Adresse in deine Podcast-App."
+
+#: templates/cast/svelte/_way.html
+msgctxt "cast-svelte"
+msgid "All formats"
+msgstr "Alle Formate"
+
+#: templates/cast/svelte/_way.html
+msgctxt "cast-svelte"
+msgid "A feed reader collects new posts from the sites you follow."
+msgstr "Ein Feedreader sammelt neue Beiträge der Seiten, denen du folgst."
+
 #: templates/cast/svelte/base.html
 msgctxt "cast-svelte"
 msgid "Start page"
@@ -373,41 +433,6 @@ msgstr "Hier ist noch nichts erschienen."
 msgctxt "cast-svelte"
 msgid "Subscribe to %(title)s"
 msgstr "%(title)s abonnieren"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "Listen in your podcast app"
-msgstr "In deiner Podcast-App hören"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "Use the feed in any other app"
-msgstr "Den Feed in einer anderen App nutzen"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "Copy this address into your podcast app."
-msgstr "Kopiere diese Adresse in deine Podcast-App."
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "Other formats"
-msgstr "Andere Formate"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "By email"
-msgstr "Per E-Mail"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "In a feed reader"
-msgstr "Im Feedreader"
-
-#: templates/cast/svelte/feed_detail.html
-msgctxt "cast-svelte"
-msgid "A feed reader collects new posts from the sites you follow."
-msgstr "Ein Feedreader sammelt neue Beiträge der Seiten, denen du folgst."
 
 #: templates/cast/svelte/pagination.html
 msgctxt "cast-svelte"
@@ -475,6 +500,11 @@ msgstr "Zu dieser Folge gibt es noch kein Transkript."
 msgctxt "cast-svelte"
 msgid "Beginning"
 msgstr "Anfang"
+
+#: templatetags/cast_svelte_tags.py
+msgctxt "cast-svelte"
+msgid "Ways to subscribe"
+msgstr "Wege zum Abo"
 
 #: texts.py
 msgctxt "cast-svelte"

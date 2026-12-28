@@ -131,6 +131,20 @@ def test_subscribe_page_has_copyable_feeds(client, episode):
     assert "https://podcasts.apple.com/" in html
 
 
+def test_the_mobile_of_the_subscribe_page_leads_to_each_way(client, episode):
+    html = get(client, reverse("cast:feed_detail", args=[episode.blog.slug]))
+    nav = one(r'<nav class="sv-archive sv-archive--ways".*?</nav>', html)
+    leaves = dict(re.findall(r'<a class="(?:\w)" href="#(\w+)" aria-label="([^"]+)"', nav))
+    assert {"app", "feed", "reader"} <= set(leaves)
+    assert leaves["reader"] == "In a feed reader"
+    assert leaves["follow"] == "Social: Follow us"
+    for address in leaves:
+        assert html.count(f'<h2 id="{address}" class="sv-section') == 1
+    # The first way stands beside the mobile, all others below.
+    header = one(r'<header class="sv-intro.*?</header>', html)
+    assert re.findall(r'<h2 id="(\w+)"', header) == ["app"]
+
+
 def test_a_blog_hidden_from_search_engines_says_so(client, episode):
     blog = episode.blog
     blog.noindex = True

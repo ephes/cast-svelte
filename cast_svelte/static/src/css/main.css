@@ -454,7 +454,7 @@ path[id^="sv"] {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0 clamp(0.8rem, 2.4vw, 2.25rem);
+  gap: 0 clamp(0.45rem, 5.5vw - 0.8rem, 2.25rem);
   font: 560 clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem) / 1.1 var(--sv-title-font);
 }
 .sv-header__title,
@@ -468,7 +468,7 @@ path[id^="sv"] {
 .sv-header__title {
   --drop: 1.1rem;
   margin-inline-end: auto;
-  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  font-size: clamp(1.3rem, 1rem + 1.5vw, 2rem);
 }
 .sv-header__title[aria-current="page"] {
   display: none;
@@ -625,6 +625,12 @@ path[id^="sv"] {
   .sv-intro__body:has(> .sv-cover) > .sv-links {
     grid-column: 1 / -1;
   }
+}
+/* The ways to subscribe share one scale: two of them make a small mobile. */
+.sv-intro .sv-archive--ways .sv-mobile {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
 }
 .sv-archive .sv-caption {
   margin-top: 1.25rem;
@@ -2332,6 +2338,10 @@ figcaption,
   height: 1.05rem;
 }
 @media (max-width: 40rem) {
+  .sv-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+  }
   .sv-bar__time {
     display: none;
   }
@@ -2452,7 +2462,7 @@ figcaption,
     display: none;
   }
   .sv-entry--audio .sv-byline {
-    padding-inline-start: 0;
+    margin-inline-start: 0;
   }
 }
 
