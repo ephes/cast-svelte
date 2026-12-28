@@ -14,7 +14,7 @@ from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import pgettext
 from wagtail.images.models import SourceImageIOError
 
-from cast_svelte.body import mark_sections, prepare_body
+from cast_svelte.body import mark_sections, place_small_pictures, prepare_body
 from cast_svelte.facets import filter_options, month_names
 from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
@@ -38,6 +38,9 @@ class BodyNode(template.Node):
         html = self.nodelist.render(context)
         if context.get("render_for_feed"):
             return html
+        if page := options.get("small_pictures_of"):
+            # Without sections, a player stands above the text and leads the page.
+            html = place_small_pictures(html, page, first_image_leads=bool(options.get("sections")))
         html = prepare_body(
             html,
             first_level=int(options.get("first_level") or 2),
@@ -79,6 +82,9 @@ def svelte_body(parser: Parser, token: Token) -> BodyNode:
 
     With ``sections=True`` it shows nothing, but sets ``post_text`` for the page:
     the text, its mobile, and whether it has sections.
+
+    With ``small_pictures_of=page`` posters and the first image come as small copies, see
+    ``cast.page_pictures``. That is for the page of a post, not for lists.
     """
     options = token_kwargs(token.split_contents()[1:], parser)
     nodelist = parser.parse(("endsvelte_body",))

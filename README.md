@@ -54,6 +54,22 @@ DJANGO_VITE = {
 Run `collectstatic` and select "Svelte" in the Wagtail settings (Template base directory), for one blog in its page
 settings, or look at any page with `?theme=svelte` first. The bundle is part of the package, so no Node.js is needed.
 
+### Small pictures from your own site
+
+The poster of a video can be a photo of several megabytes, and pictures on another host, such as a CDN, wait for a
+connection of their own. With django-cast 0.2.71 or later, include these addresses in your `urls.py`, above
+those of Wagtail:
+
+```python
+urlpatterns = [
+    path("page-pictures/", include("cast.picture_urls")),
+    # …
+]
+```
+
+The page of a post then takes small copies of its posters from your site, and phones also the picture its text begins
+with. Without this line, the pictures come from the storage.
+
 ### Content-Security-Policy
 
 One inline script applies a saved light or dark choice before the first paint. Allow it by its hash:

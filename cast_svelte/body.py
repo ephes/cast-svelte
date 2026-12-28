@@ -10,14 +10,21 @@ rendered HTML:
   every image names the width it really gets,
 - a link that only contains an image without alternative text gets a name,
 - code blocks can be scrolled with the keyboard,
-- the sections of a post get an address and the color of their leaf in its mobile.
+- the sections of a post get an address and the color of their leaf in its mobile,
+- on the page of a post, posters of videos and the image a phone shows first are small copies.
 """
 
 import re
+from typing import Any
 
 from django.utils.html import escape, strip_tags
 from django.utils.text import slugify
 from django.utils.translation import pgettext
+
+try:
+    from cast import page_pictures
+except ImportError:  # django-cast before 0.2.71
+    page_pictures = None
 
 ATTRIBUTES = r"""(?:[^<>"']|"[^"]*"|'[^']*')*"""
 HEADING = re.compile(rf"<(/?)h([1-6])\b({ATTRIBUTES})>", re.IGNORECASE)
@@ -95,6 +102,19 @@ def mark_sections(html: str, colors: list[str]) -> tuple[str, list[str]]:
     return HEADING.sub(replace, html), ids
 
 
+def is_on_first_screen(html: str, position: int) -> bool:
+    return len(strip_tags(html[:position]).strip()) < FIRST_SCREEN_CHARACTERS
+
+
+def place_small_pictures(html: str, page: Any, *, first_image_leads: bool) -> str:
+    """Use the small copies of django-cast for posters and, if it leads the page, for the first image on phones."""
+    if page_pictures is None:
+        return html
+    image = IMAGE.search(html) if first_image_leads else None
+    phone_picture = page_pictures.phone_picture(page) if image and is_on_first_screen(html, image.start()) else ""
+    return page_pictures.place_pictures(html, phone_picture=phone_picture, posters=page_pictures.small_posters(page))
+
+
 def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_SIZES) -> str:
     """Set the loading order and the rendered width of the images in the text."""
     seen = 0
@@ -111,11 +131,7 @@ def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_S
         seen += 1
         attributes = without_attribute(without_attribute(attributes, "loading"), "fetchpriority")
         # Browsers read the attributes in order: a lazy image must say so before its address.
-        if (
-            seen == 1
-            and first_image_is_visible
-            and len(strip_tags(html[: match.start()]).strip()) < (FIRST_SCREEN_CHARACTERS)
-        ):
+        if seen == 1 and first_image_is_visible and is_on_first_screen(html, match.start()):
             return f'<img fetchpriority="high"{attributes}>'
         return f'<img loading="lazy" decoding="async"{without_attribute(attributes, "decoding")}>'
 

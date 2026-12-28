@@ -10,7 +10,7 @@
   {% if audio %}
     {% include "./_player.html" with is_main=True %}
   {% else %}
-    {% svelte_body first_level=2 first_image_is_visible=True sections=True %}
+    {% svelte_body first_level=2 first_image_is_visible=True sections=True small_pictures_of=page %}
       {% for block in page.body %}{% include_block block %}{% endfor %}
     {% endsvelte_body %}
     {% if post_text.has_sections %}
@@ -31,7 +31,7 @@
     {% if post_text %}
       {{ post_text.html }}
     {% else %}
-      {% svelte_body first_level=2 first_image_is_visible=True %}
+      {% svelte_body first_level=2 first_image_is_visible=True small_pictures_of=page %}
         {% for block in page.body %}{% include_block block %}{% endfor %}
       {% endsvelte_body %}
     {% endif %}

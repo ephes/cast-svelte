@@ -6,8 +6,9 @@ from datetime import UTC, datetime
 
 import pytest
 from cast import devdata
-from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Post
+from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Post, Video
 from cast.models.theme import get_required_template_names, get_template_base_dir_choices
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.template.loader import get_template, render_to_string
 from django.test.utils import CaptureQueriesContext
@@ -337,3 +338,47 @@ def test_an_unreadable_cover_does_not_break_the_list(client, podcast, monkeypatc
     monkeypatch.setattr(Image, "get_rendition", fail)
 
     assert "sv-cover" not in get(client, podcast.url)
+
+
+def add_photo_and_video(post):
+    """Let the text begin with a photo, followed by a video whose poster is a photo."""
+    image = Image.objects.create(title="Photo", file=get_test_image_file(size=(1500, 1000)))
+    video = Video(user=post.owner, title="Video", original=SimpleUploadedFile("video.mp4", b"video"))
+    video.poster = get_test_image_file("poster.png", size=(3000, 2000))
+    video.save(poster=False)
+    blocks = [{"type": "image", "value": image.pk}, {"type": "video", "value": video.pk}]
+    post.body = json.dumps([{"type": "overview", "value": blocks}])
+    return video
+
+
+@pytest.mark.urls("tests.picture_urls")
+def test_a_post_shows_small_pictures_from_the_site(client, episode):
+    pytest.importorskip("cast.page_pictures")
+    post = Post(title="A note", slug="note", owner=episode.owner)
+    video = add_photo_and_video(post)
+    episode.blog.add_child(instance=post)
+    add_photo_and_video(episode)
+    episode.save()
+
+    html = get(client, post.url)
+    small = one(r'<source media="\(max-width: 480px\)" srcset="(/pictures/picture/[^"]*)" type="image/webp">', html)
+    assert client.get(small)["Content-Type"] == "image/webp"
+    poster = one(r'poster="(/pictures/poster/[^"]*)"', html)
+    assert client.get(poster)["Content-Type"] == "image/webp"
+
+    # The player leads the page of an episode, so its first image is not the first thing on a phone.
+    html = get(client, episode.url)
+    assert len(re.findall(r'poster="/pictures/poster/', html)) == 1
+    assert "max-width: 480px" not in html
+
+    feed = client.get(reverse("cast:latest_entries_feed", args=[episode.blog.slug])).content.decode()
+    for other in (get(client, episode.blog.url), feed):
+        assert video.poster.url in other
+        assert "/pictures/" not in other
+
+
+def test_an_older_django_cast_keeps_the_pictures_of_the_storage(client, episode, monkeypatch):
+    monkeypatch.setattr("cast_svelte.body.page_pictures", None)
+    video = add_photo_and_video(episode)
+    episode.save()
+    assert f'poster="{video.poster.url}"' in get(client, episode.url)

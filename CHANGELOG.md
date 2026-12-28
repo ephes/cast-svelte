@@ -15,4 +15,6 @@
 - The main script runs once also where Django hashes the names of static files.
 - The player names the chapter that plays, next to the yellow leaf it has in the mobile.
 - While the position is dragged, time, chapter, mobile and transcript follow the finger.
+- On the page of a post, posters of videos and the picture its text begins with are small copies from the site itself, if
+  django-cast 0.2.71 is installed and its URLs are included.
 - Light and dark, English and German.

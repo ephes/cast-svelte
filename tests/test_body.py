@@ -1,6 +1,8 @@
+from types import SimpleNamespace
+
 from django.template.loader import render_to_string
 
-from cast_svelte.body import load_images, mark_sections, prepare_body
+from cast_svelte.body import load_images, mark_sections, place_small_pictures, prepare_body
 
 
 def body(html: str, **options) -> str:
@@ -60,3 +62,21 @@ def test_sections_get_an_address_and_the_color_of_their_leaf():
     assert ids == ["fur-alle", "own", "comments-2", "fur-alle-2", "section"]
     assert '<h2 id="fur-alle" class="sv-section a">Für <b>alle</b></h2><h3>Small</h3>' in marked
     assert '<h2 id="own" class="big sv-section b">Own</h2>' in marked
+
+
+def test_only_an_image_on_the_first_screen_gets_a_copy_for_phones(monkeypatch):
+    pictures = SimpleNamespace(
+        phone_picture=lambda page: "small.webp",
+        small_posters=lambda page: {},
+        place_pictures=lambda html, phone_picture, posters: f"{phone_picture}|{html}",
+    )
+    monkeypatch.setattr("cast_svelte.body.page_pictures", pictures)
+    image = '<picture><source srcset="a.avif"><img src="a.jpg"></picture>'
+
+    def place(html, first_image_leads=True):
+        return place_small_pictures(html, None, first_image_leads=first_image_leads).split("|")[0]
+
+    assert place(f"<p>Text</p>{image}") == "small.webp"
+    assert place(f"<p>Text</p>{image}", first_image_leads=False) == ""
+    assert place(f"<p>{'word ' * 100}</p>{image}") == ""
+    assert place("<p>Text</p>") == ""
