@@ -18,6 +18,25 @@
       <h1>{% block heading %}{% endblock heading %}</h1>
       <p>{% block message %}{% endblock message %}</p>
       <p><a href="/">{% translate "Go to the start page" context "cast-svelte" %}</a></p>
+      <svg viewBox="0 0 560 600" preserveAspectRatio="xMidYMax" aria-hidden="true">
+        <use href="#fallen" class="shadow"/>
+        <g id="fallen">
+          <g transform="translate(300 110)">
+            <path d="M0 0V-3000"/>
+            <g class="arm" transform="rotate(-20)">
+              <path d="M-170 34Q-9-27.5 150 22"/>
+              <g transform="translate(-170 34)"><g class="level" transform="rotate(20)">
+                <path d="M0 0V44M-50 57Q7 28 64 65v25M52 91Q76 88 99 98v98"/>
+                <path class="a" transform="translate(-50 57)rotate(107)scale(10.9)" d="M0 0C2.7-.7 7.7-4.9 10.6-5.9C13.1-6.7 14.3-4.5 13.8-1.2C13.4 2.2 12.1 5.4 9.9 5.7C7.2 5.9 3 2.7 0 0Z"/>
+                <path class="b" transform="translate(99 196)rotate(81)scale(8.4 -8.4)" d="M0 0C1.6-3.6 5.2-8.6 8.3-8.8C10.4-8.8 10.1-5.2 12-1.3C13.5 1.8 12 3.6 8.6 3.1C4.9 2.6 1.6 2.1 0 0Z"/>
+                <path class="c" transform="translate(52 91)rotate(99)scale(7.8 -7.8)" d="M0 0C2.4-4.6 9.2-7.6 14.7-5.4C18.3-3.9 15.9-.4 13.8 1.8C10.9 4.8 4.7 3.3 0 0Z"/>
+              </g></g>
+              <g transform="translate(150 22)"><g class="level" transform="rotate(20)"><path d="M0 0v62q0 9 7 9t7-9"/></g></g>
+            </g>
+          </g>
+          <g transform="translate(366 566)"><g class="leaf"><path class="d" transform="rotate(-4)scale(12)" d="M0 0C2.4-4.6 9.2-7.6 14.7-5.4C18.3-3.9 15.9-.4 13.8 1.8C10.9 4.8 4.7 3.3 0 0Z"/></g></g>
+        </g>
+      </svg>
     </main>
     {# The links a site adds to every page, such as an imprint. #}
     <footer>{% include "./_footer_links.html" %}</footer>

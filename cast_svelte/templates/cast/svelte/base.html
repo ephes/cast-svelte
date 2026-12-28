@@ -43,7 +43,12 @@
       {% block messages %}{% include "./_messages.html" %}{% endblock messages %}
       {% block main %}
         <div class="sv-prose sv-page">
-          {% block content %}{% endblock content %}
+          {# One text, one leaf. The stylesheet shows it beside a text with a title. #}
+          <svg class="sv-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#sv-beam"/></svg>
+          <div class="sv-page__leaf"><svg class="sv-mobile" viewBox="-155 -1 310 366" width="310" height="366" aria-hidden="true"><use href="#sv-leaf" class="sv-shadow"/><g id="sv-leaf" class="sv-m"><g class="a"><use href="#sv0" transform="rotate(95)scale(21.9 -21.9)"/></g></g></svg></div>
+          <div class="sv-page__text">
+            {% block content %}{% endblock content %}
+          </div>
         </div>
       {% endblock main %}
     </main>

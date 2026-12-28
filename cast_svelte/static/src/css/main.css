@@ -613,7 +613,8 @@ path[id^="sv"] {
   gap: 1rem;
   padding-top: 0;
 }
-.sv-intro--mobile h1 {
+.sv-intro--mobile h1,
+.sv-page h1 {
   width: fit-content;
   padding-top: 2.6rem;
   background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 2.4rem no-repeat;
@@ -1370,10 +1371,6 @@ details[open] > summary::before {
 .sv-prose > :first-child > :first-child > :first-child:not(.sv-section) {
   margin-block-start: 0;
 }
-.sv-page {
-  max-width: var(--sv-measure);
-  padding-block: clamp(1.5rem, 4vw, 3.5rem);
-}
 .sv-prose ul {
   list-style: none;
 }
@@ -1722,6 +1719,57 @@ figcaption,
     width: var(--sv-wire-width);
     height: 100vh;
     background: var(--sv-wire);
+  }
+}
+
+/* --- Plain page ---------------------------------------------------------- */
+
+/* Imprint, privacy, the newsletter's pages: one text, one leaf. The text may stand in an element
+   of its own. */
+.sv-page {
+  padding-block-end: 3rem;
+}
+.sv-page h1 {
+  margin-bottom: 1.5rem;
+}
+.sv-page__text {
+  max-width: var(--sv-measure);
+}
+.sv-page__leaf {
+  display: none;
+}
+@media (min-width: 60rem) {
+  .sv-page:has(h1) {
+    --half: clamp(12rem, 21vw, 19.5rem);
+    display: grid;
+    /* The left end of the beam hangs above the first letters, whatever the title is. */
+    grid-template-columns: [t0] 5rem [tm] minmax(0, 1fr) [t2] clamp(2.5rem, 5.5vw, 5.5rem) [m0] var(--half) [mm] var(--half) [m1];
+    grid-template-rows: clamp(4rem, 7vw, 6.5rem) auto;
+    align-content: start;
+    min-height: 38rem;
+  }
+  .sv-page__text {
+    grid-area: 2 / t0 / 3 / t2;
+  }
+  .sv-page h1 {
+    padding-top: 0.4rem;
+    background: none;
+  }
+  .sv-page:has(h1) > .sv-beam {
+    display: block;
+    grid-area: 1 / tm / 2 / mm;
+  }
+  .sv-page:has(h1)::before {
+    content: "";
+    grid-area: 1 / tm / 2 / mm;
+    width: var(--sv-wire-width);
+    height: calc(8% + 20rem);
+    margin: -20rem 0 0 62%;
+    background: var(--sv-wire);
+  }
+  .sv-page:has(h1) > .sv-page__leaf {
+    display: block;
+    grid-area: 2 / m0 / 3 / m1;
   }
 }
 
