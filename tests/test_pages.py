@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 from cast import devdata
-from cast.models import Audio, Contributor, Episode, EpisodeContributor, Post
+from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Post
 from cast.models.theme import get_required_template_names, get_template_base_dir_choices
 from django.db import connection
 from django.template.loader import get_template, render_to_string
@@ -240,6 +240,7 @@ def test_the_leaves_of_an_episode_play_its_chapters(client, episode):
 
 
 def test_chapters_share_number_color_and_moment_with_their_leaves(client, episode):
+    ChapterMark.objects.filter(title="Second chapter").update(start="00:20:34.567")
     html = get(client, episode.url)
 
     leaves = {
@@ -250,7 +251,8 @@ def test_chapters_share_number_color_and_moment_with_their_leaves(client, episod
     }
     chapters = re.findall(r'<li class="(\w)"><a href="[^"]*" data-sv-seek="([\d.]+)">', html)
     assert len(chapters) == 2
-    assert leaves == {f"{float(seek):g}": (color, str(n)) for n, (color, seek) in enumerate(chapters, 1)}
+    # The script finds the leaf of a chapter by this text.
+    assert leaves == {seek: (color, str(n)) for n, (color, seek) in enumerate(chapters, 1)}
 
 
 def test_list_names_the_people_of_an_episode_and_shows_the_cover(client, episode):

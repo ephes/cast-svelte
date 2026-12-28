@@ -15,7 +15,7 @@ from wagtail.images.models import SourceImageIOError
 
 from cast_svelte.body import prepare_body
 from cast_svelte.facets import filter_options
-from cast_svelte.mobile import Leaf, leaf_colors, mobile, shapes
+from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, text_parts
 from cast_svelte.subscribe import subscribe_options
 from cast_svelte.texts import translated_texts
@@ -405,7 +405,10 @@ def svelte_chapters(payload: dict[str, Any]) -> list[dict[str, Any]]:
     colors = leaf_colors([Leaf(part.length) for part in parts], MAX_CHAPTER_LEAVES)
     color_of = {part.number: color for part, color in zip(parts, colors, strict=True)}
     chapters = sorted(payload["chapters"], key=lambda chapter: chapter["start"])
-    return [{**chapter, "color": color_of.get(number, "c")} for number, chapter in enumerate(chapters, 1)]
+    return [
+        {**chapter, "color": color_of.get(number, "c"), "seek": seek_value(chapter["start"])}
+        for number, chapter in enumerate(chapters, 1)
+    ]
 
 
 @register.simple_tag

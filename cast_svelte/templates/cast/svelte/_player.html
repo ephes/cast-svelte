@@ -15,12 +15,13 @@
       </div>
       <div class="sv-player__tools"></div>
       <p class="sv-player__status"></p>
+      {# The stylesheet hides the controls above where nothing can run them. #}
+      <noscript>
+        <audio controls preload="none">
+          {% for source in payload.sources %}<source src="{{ source.src }}" type="{{ source.type }}">{% endfor %}
+        </audio>
+      </noscript>
     </div>
-    <noscript>
-      <audio controls preload="none">
-        {% for source in payload.sources %}<source src="{{ source.src }}" type="{{ source.type }}">{% endfor %}
-      </audio>
-    </noscript>
     {% if is_main and payload.chapters|length > 1 %}
       <div class="sv-player__mobile" data-sv-chapters="{{ audio.pk }}"><div>{% svelte_chapter_mobile payload %}</div></div>
     {% endif %}
@@ -30,7 +31,7 @@
         <ol data-sv-chapters="{{ audio.pk }}">
           {% svelte_chapters payload as chapters %}
           {% for chapter in chapters %}
-            <li class="{{ chapter.color }}"><a href="{% svelte_moment chapter.start %}" data-sv-seek="{{ chapter.start|stringformat:"s" }}"><span>{{ chapter.title }}</span> <time datetime="{{ chapter.start|svelte_iso_duration }}">{{ chapter.start|svelte_duration }}</time></a></li>
+            <li class="{{ chapter.color }}"><a href="{% svelte_moment chapter.start %}" data-sv-seek="{{ chapter.seek }}"><span>{{ chapter.title }}</span> <time datetime="{{ chapter.start|svelte_iso_duration }}">{{ chapter.start|svelte_duration }}</time></a></li>
           {% endfor %}
         </ol>
       </details>

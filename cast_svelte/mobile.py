@@ -31,7 +31,7 @@ from html import escape
 from operator import sub
 from typing import NamedTuple
 
-__all__ = ["Leaf", "leaf_colors", "mobile", "shapes"]
+__all__ = ["Leaf", "leaf_colors", "mobile", "seek_value", "shapes"]
 
 
 class Leaf(NamedTuple):
@@ -411,6 +411,11 @@ def _pairs(*numbers: float) -> str:
     return text
 
 
+def seek_value(seconds: float) -> str:
+    """A moment for ``data-sv-seek``: scripts find the leaf of a chapter by the same text in the list."""
+    return f"{seconds:.3f}".rstrip("0").rstrip(".")
+
+
 def shapes() -> str:
     """The shapes of the leaves and the beam, once per page; all mobiles refer to them."""
     paths = "".join(f'<path id="sv{i}" d="{f}"/>' for i, f in enumerate(SHAPES))
@@ -651,7 +656,7 @@ class _Drawing:
             # without a name the mobile is decoration: links for the pointer, not for the keyboard
             attributes = f'aria-label="{title}"' if self.named else 'tabindex="-1"'
             if part.start is not None:
-                attributes += f' data-sv-seek="{part.start:g}"'
+                attributes += f' data-sv-seek="{seek_value(part.start)}"'
             hint = f"<title>{title}</title>" if title and not self.named else ""
             return f'<a class="{css_class}" href="{escape(part.target)}" {attributes}>{hint}{inner}</a>'
         return f'<g class="{css_class}">{f"<title>{title}</title>" if title else ""}{inner}</g>'

@@ -116,7 +116,7 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
     else if (target) target.scrollIntoView({ behavior: "instant" });
     else scrollTo({ top: 0, behavior: "instant" });
   };
-  if (document.startViewTransition) {
+  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     growFrom(url.href);
     let undo = () => {};
     const transition = document.startViewTransition(() => {
