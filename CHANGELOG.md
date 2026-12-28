@@ -10,6 +10,7 @@
 - The page to subscribe hangs its ways on a mobile: podcast apps, feed, newsletter, feed reader and social links.
 - Svelte 5 components for the audio player, the transcript that follows playback, the picture view and search
   suggestions.
+- An opened transcript keeps its place while its text loads, so the page below does not move.
 - Episodes keep playing across pages.
 - The main script runs once also where Django hashes the names of static files.
 - The player names the chapter that plays, next to the yellow leaf it has in the mobile.

@@ -2536,6 +2536,20 @@ figcaption,
   bottom: 1rem;
 }
 
+/* An opened transcript has its height before its text is loaded, so nothing below moves later. */
+@media screen and (scripting: enabled) {
+  .sv-transcript [data-sv-transcript] {
+    display: flex;
+    flex-direction: column;
+    height: calc(min(70vh, 36rem) + 8rem);
+  }
+  .sv-transcript .sv-transcript__list {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
 .sv-calendar abbr {
   text-decoration: none;
 }
