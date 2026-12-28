@@ -11,8 +11,8 @@
     "file": "client-CDrNC4Lc.js",
     "name": "client"
   },
-  "_swing.svelte-U9P-L12c.js": {
-    "file": "swing.svelte-U9P-L12c.js",
+  "_swing.svelte-CaKEHsQI.js": {
+    "file": "swing.svelte-CaKEHsQI.js",
     "name": "swing.svelte",
     "imports": [
       "_client-CDrNC4Lc.js"
@@ -25,6 +25,14 @@
       "_client-CDrNC4Lc.js"
     ]
   },
+  "_time-CCERhwIt.js": {
+    "file": "time-CCERhwIt.js",
+    "name": "time",
+    "imports": [
+      "_client-CDrNC4Lc.js",
+      "_texts-EWgKJELE.js"
+    ]
+  },
   "fonts/afacad-flux.woff2": {
     "file": "afacad-flux-BgprLMfR.woff2",
     "src": "fonts/afacad-flux.woff2"
@@ -34,30 +42,27 @@
     "src": "fonts/truculenta-narrow.woff2"
   },
   "js/Transcript.svelte": {
-    "file": "Transcript-B6B21PGs.js",
+    "file": "Transcript-B1AgudTH.js",
     "name": "Transcript",
     "src": "js/Transcript.svelte",
     "isDynamicEntry": true,
     "imports": [
       "_texts-EWgKJELE.js",
       "_client-CDrNC4Lc.js",
-      "js/islands.svelte.ts"
+      "_time-CCERhwIt.js"
     ]
   },
   "js/islands.svelte.ts": {
-    "file": "islands.svelte-BBt9TEAJ.js",
+    "file": "islands.svelte-DktJLHSR.js",
     "name": "islands.svelte",
     "src": "js/islands.svelte.ts",
     "isDynamicEntry": true,
     "imports": [
       "_client-CDrNC4Lc.js",
+      "_time-CCERhwIt.js",
       "_texts-EWgKJELE.js",
       "_Icon-CVu0-iZS.js",
-      "_swing.svelte-U9P-L12c.js",
-      "js/main.ts"
-    ],
-    "dynamicImports": [
-      "js/Transcript.svelte"
+      "_swing.svelte-CaKEHsQI.js"
     ]
   },
   "js/lightbox.ts": {
@@ -72,16 +77,17 @@
     ]
   },
   "js/main.ts": {
-    "file": "main-CH0UgDzb.js",
+    "file": "main-CUbg_7q4.js",
     "name": "main",
     "src": "js/main.ts",
     "isEntry": true,
     "dynamicImports": [
       "js/islands.svelte.ts",
       "js/sections.ts",
+      "js/Transcript.svelte",
       "js/suggestions.ts",
       "js/lightbox.ts",
-      "_swing.svelte-U9P-L12c.js"
+      "_swing.svelte-CaKEHsQI.js"
     ],
     "css": [
       "main-DtxFTUh_.css"
@@ -92,12 +98,12 @@
     ]
   },
   "js/sections.ts": {
-    "file": "sections-Ddke_xSD.js",
+    "file": "sections-C8A1AOjr.js",
     "name": "sections",
     "src": "js/sections.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_swing.svelte-U9P-L12c.js"
+      "_swing.svelte-CaKEHsQI.js"
     ]
   },
   "js/suggestions.ts": {

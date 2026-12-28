@@ -1,6 +1,9 @@
 /**
  * The script of every page. The server renders all content; this file wires the
  * small things itself and fetches the Svelte components only where a page has them.
+ *
+ * All `import()` calls live here. Another file with one would import Vite's helper for them from this
+ * script, under a name without the hash Django adds, and the browser would run this script twice.
  */
 import "../css/main.css";
 import { setUpAppearance, showAppearance } from "./appearance";
@@ -35,7 +38,9 @@ function openTranscript(details: HTMLDetailsElement): void {
   const target = details.querySelector<HTMLElement>("[data-sv-transcript]");
   if (!target || "svReady" in target.dataset) return;
   target.dataset.svReady = "";
-  void loadIslands().then((loaded) => loaded.openTranscript(target));
+  void Promise.all([loadIslands(), import("./Transcript.svelte")]).then(([loaded, { default: Transcript }]) =>
+    loaded.openTranscript(target, Transcript),
+  );
 }
 
 let stopSections: (() => void) | undefined;

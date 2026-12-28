@@ -11,5 +11,6 @@
 - Svelte 5 components for the audio player, the transcript that follows playback, the picture view and search
   suggestions.
 - Episodes keep playing across pages.
+- The main script runs once also where Django hashes the names of static files.
 - While the position is dragged, time, chapter, mobile and transcript follow the finger.
 - Light and dark, English and German.

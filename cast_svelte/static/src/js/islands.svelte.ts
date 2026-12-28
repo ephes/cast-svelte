@@ -57,10 +57,11 @@ function markChapters(): void {
   }
 }
 
+type TranscriptComponent = typeof import("./Transcript.svelte").default;
+
 /** The transcript replaces the link to its page once the reader opens it. */
-export async function openTranscript(target: HTMLElement): Promise<void> {
+export function openTranscript(target: HTMLElement, Transcript: TranscriptComponent): void {
   const episode = readEpisode(target.dataset.svTranscript);
-  const { default: Transcript } = await import("./Transcript.svelte");
   // The page can have changed meanwhile.
   if (!episode || !target.isConnected) return;
   const page = target.querySelector("a")?.getAttribute("href") ?? "";
