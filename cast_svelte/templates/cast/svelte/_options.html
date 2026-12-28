@@ -1,0 +1,5 @@
+<ul class="sv-options"{% if list_id %} id="{{ list_id }}"{% endif %}>
+  {% for option in options %}
+    <li><a href="{{ option.url }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.name }} <small>{{ option.count }}</small></a></li>
+  {% endfor %}
+</ul>

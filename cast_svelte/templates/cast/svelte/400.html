@@ -1,0 +1,8 @@
+{% extends "./_error.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Bad request" context "cast-svelte" %}{% endblock title %}
+
+{% block heading %}{% translate "Bad request" context "cast-svelte" %}{% endblock heading %}
+
+{% block message %}{% translate "The server could not understand this request." context "cast-svelte" %}{% endblock message %}

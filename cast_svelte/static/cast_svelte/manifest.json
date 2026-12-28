@@ -1,0 +1,103 @@
+{
+  "_Icon-ooi2Gajc.js": {
+    "file": "Icon-ooi2Gajc.js",
+    "name": "Icon",
+    "imports": [
+      "_texts-DqS_iJwg.js",
+      "_client-DnZsJpwM.js"
+    ]
+  },
+  "_client-DnZsJpwM.js": {
+    "file": "client-DnZsJpwM.js",
+    "name": "client"
+  },
+  "_swing.svelte-C1xPw9Kh.js": {
+    "file": "swing.svelte-C1xPw9Kh.js",
+    "name": "swing.svelte",
+    "imports": [
+      "_client-DnZsJpwM.js"
+    ]
+  },
+  "_texts-DqS_iJwg.js": {
+    "file": "texts-DqS_iJwg.js",
+    "name": "texts",
+    "imports": [
+      "_client-DnZsJpwM.js"
+    ]
+  },
+  "fonts/afacad-flux.woff2": {
+    "file": "afacad-flux-BgprLMfR.woff2",
+    "src": "fonts/afacad-flux.woff2"
+  },
+  "fonts/truculenta-narrow.woff2": {
+    "file": "truculenta-narrow-Dcrc-6g1.woff2",
+    "src": "fonts/truculenta-narrow.woff2"
+  },
+  "js/Transcript.svelte": {
+    "file": "Transcript-ugusiiAv.js",
+    "name": "Transcript",
+    "src": "js/Transcript.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_texts-DqS_iJwg.js",
+      "_client-DnZsJpwM.js",
+      "js/islands.svelte.ts"
+    ]
+  },
+  "js/islands.svelte.ts": {
+    "file": "islands.svelte-CkiTpzGd.js",
+    "name": "islands.svelte",
+    "src": "js/islands.svelte.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-DnZsJpwM.js",
+      "_texts-DqS_iJwg.js",
+      "_Icon-ooi2Gajc.js",
+      "_swing.svelte-C1xPw9Kh.js",
+      "js/main.ts"
+    ],
+    "dynamicImports": [
+      "js/Transcript.svelte"
+    ]
+  },
+  "js/lightbox.ts": {
+    "file": "lightbox-BNMzYIfx.js",
+    "name": "lightbox",
+    "src": "js/lightbox.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-DnZsJpwM.js",
+      "_texts-DqS_iJwg.js",
+      "_Icon-ooi2Gajc.js"
+    ]
+  },
+  "js/main.ts": {
+    "file": "main-CYJ2j52F.js",
+    "name": "main",
+    "src": "js/main.ts",
+    "isEntry": true,
+    "dynamicImports": [
+      "js/islands.svelte.ts",
+      "js/suggestions.ts",
+      "js/lightbox.ts",
+      "_swing.svelte-C1xPw9Kh.js"
+    ],
+    "css": [
+      "main-B3_NuUnD.css"
+    ],
+    "assets": [
+      "truculenta-narrow-Dcrc-6g1.woff2",
+      "afacad-flux-BgprLMfR.woff2"
+    ]
+  },
+  "js/suggestions.ts": {
+    "file": "suggestions-Cc-UO1K3.js",
+    "name": "suggestions",
+    "src": "js/suggestions.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-DnZsJpwM.js",
+      "_texts-DqS_iJwg.js"
+    ]
+  }
+}

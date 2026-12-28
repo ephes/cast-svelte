@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if is_paginated %}
+  <nav class="sv-pages" aria-label="{% translate "Pages" context "cast-svelte" %}">
+    {% if has_previous %}
+      <a class="sv-pages__step" rel="prev" href="?page={{ previous_page_number }}{{ parameters }}">{% translate "Newer" context "cast-svelte" %}</a>
+    {% endif %}
+    <ol>
+      {% for number in page_range %}
+        {% if number == ellipsis %}
+          <li aria-hidden="true">…</li>
+        {% elif number == page_number %}
+          <li><span aria-current="page"><span class="sv-hidden">{% translate "Page" context "cast-svelte" %} </span>{{ number }}</span></li>
+        {% else %}
+          <li><a href="?page={{ number }}{{ parameters }}"><span class="sv-hidden">{% translate "Page" context "cast-svelte" %} </span>{{ number }}</a></li>
+        {% endif %}
+      {% endfor %}
+    </ol>
+    {% if has_next %}
+      <a class="sv-pages__step" rel="next" href="?page={{ next_page_number }}{{ parameters }}">{% translate "Older" context "cast-svelte" %}</a>
+    {% endif %}
+  </nav>
+{% endif %}

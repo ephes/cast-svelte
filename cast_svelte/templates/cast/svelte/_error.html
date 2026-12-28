@@ -1,0 +1,25 @@
+{# Error pages render without a request, a blog or the bundle, so they carry their own styles. #}
+{% load i18n %}
+{% get_current_language as current_language %}
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}{% endblock title %}</title>
+    <script>{% include "./_color_scheme.js" %}</script>
+    <style>{% include "./_error.css" %}</style>
+    {% include "./_head_links.html" %}
+  </head>
+  <body>
+    <main>
+      <h1>{% block heading %}{% endblock heading %}</h1>
+      <p>{% block message %}{% endblock message %}</p>
+      <p><a href="/">{% translate "Go to the start page" context "cast-svelte" %}</a></p>
+    </main>
+    {# The links a site adds to every page, such as an imprint. #}
+    <footer>{% include "./_footer_links.html" %}</footer>
+  </body>
+</html>

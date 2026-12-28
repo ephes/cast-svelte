@@ -1,0 +1,54 @@
+{% load cast_svelte_tags django_vite i18n wagtailcore_tags %}
+{% get_current_language as current_language %}
+{% if request and not blog %}{% wagtail_site as current_site %}{% endif %}
+{% translate "Start page" context "cast-svelte" as start_page %}
+{% firstof blog.title current_site.site_name start_page as site_title %}
+{% if blog %}{% pageurl blog as blog_address %}{% endif %}
+{% svelte_subscribe as subscribe %}
+<!DOCTYPE html>
+<html lang="{% firstof LANGUAGE_CODE current_language %}">
+  <head>
+    {% block meta %}
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      {% block robots %}
+        <meta name="robots" content="{% if blog.noindex %}noindex, nofollow{% else %}index, follow{% endif %}">
+      {% endblock robots %}
+      <title>{% block title %}{% firstof blog.seo_title blog.title site_title %}{% endblock title %}</title>
+      {% block description %}
+        <meta name="description" content="{% firstof blog.search_description blog.subtitle site_title %}">
+      {% endblock description %}
+    {% endblock meta %}
+    <meta name="color-scheme" content="light dark">
+    <script data-sv-script{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>{% include "./_color_scheme.js" %}</script>
+    {% block theme_assets %}
+      {% include "./_fonts.html" %}
+      {% vite_hmr_client app="cast_svelte" %}
+      {% vite_asset "js/main.ts" app="cast_svelte" %}
+    {% endblock theme_assets %}
+    {% block feeds %}
+      {% if subscribe.rss_url %}
+        <link rel="alternate" type="application/rss+xml" title="{{ blog.title }}" href="{{ subscribe.rss_url }}">
+      {% endif %}
+    {% endblock feeds %}
+    {% include "./_head_links.html" %}
+    {% block css %}{% endblock css %}
+    {% block javascript %}{% endblock javascript %}
+  </head>
+  <body data-sv-page="svelte"{% block body_attributes %}{% endblock body_attributes %}>
+    {% svelte_leaf_shapes %}
+    <a class="sv-skip" href="#sv-main">{% translate "Skip to content" context "cast-svelte" %}</a>
+    {% block page_header %}{% include "./_header.html" %}{% endblock page_header %}
+    <main id="sv-main" class="sv-main" tabindex="-1">
+      {% block messages %}{% include "./_messages.html" %}{% endblock messages %}
+      {% block main %}
+        <div class="sv-prose sv-page">
+          {% block content %}{% endblock content %}
+        </div>
+      {% endblock main %}
+    </main>
+    {% block page_footer %}{% include "./_footer.html" %}{% endblock page_footer %}
+    <div id="sv-bar"></div>
+    {% svelte_texts %}
+  </body>
+</html>

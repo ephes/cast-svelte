@@ -1,0 +1,32 @@
+{% load cast_svelte_tags i18n wagtailcore_tags %}
+{% svelte_main_audio page audios as audio %}
+<article class="sv-entry{% if audio %} sv-entry--audio{% endif %}" aria-labelledby="sv-title-{{ page.pk }}">
+  <svg class="sv-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#sv-beam"/></svg>
+  <div class="sv-entry__mobile" data-sv-grow="{{ page.page_url }}">
+    {% if audio %}{% svelte_player audio page is_main=True as payload %}{% endif %}
+    <a href="{% svelte_link page.page_url %}" tabindex="-1" aria-hidden="true">{% svelte_small_mobile page payload %}</a>
+  </div>
+  <header class="sv-entry__head">
+    <h2 id="sv-title-{{ page.pk }}"><a href="{% svelte_link page.page_url %}">{{ page.title }}</a></h2>
+    {% with names=speakers|svelte_item:page.pk %}{% include "./_byline.html" %}{% endwith %}
+    {% if audio %}
+      {% if payload.sources %}
+        <button class="sv-play" type="button" data-sv-play="{{ audio.pk }}"
+                aria-label="{% blocktranslate trimmed with title=page.title context "cast-svelte" %}Play {{ title }}{% endblocktranslate %}">
+          {% include "./_icon.html" with name="play" only %}
+        </button>
+        {% svelte_json payload audio.pk|stringformat:"d"|svelte_audio_element_id %}
+      {% endif %}
+    {% endif %}
+  </header>
+  <div class="sv-prose sv-entry__body">
+    {% svelte_body first_level=3 first_image_is_visible=forloop.first %}
+      {% for block in page.body %}
+        {% if block.block_type != "detail" %}{% include_block block %}{% endif %}
+      {% endfor %}
+    {% endsvelte_body %}
+  </div>
+  <p class="sv-entry__more">
+    <a href="{% svelte_link page.page_url %}">{% if audio %}{% translate "To the episode" context "cast-svelte" %}{% else %}{% translate "Read more" context "cast-svelte" %}{% endif %}<span class="sv-hidden">: {{ page.title }}</span></a>
+  </p>
+</article>

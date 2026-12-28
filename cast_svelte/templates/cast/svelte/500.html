@@ -1,0 +1,8 @@
+{% extends "./_error.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Server error" context "cast-svelte" %}{% endblock title %}
+
+{% block heading %}{% translate "Server error" context "cast-svelte" %}{% endblock heading %}
+
+{% block message %}{% translate "The page could not be loaded because of a problem on our side. Try again in a moment." context "cast-svelte" %}{% endblock message %}

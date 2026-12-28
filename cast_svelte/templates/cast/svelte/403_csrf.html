@@ -1,0 +1,8 @@
+{% extends "./_error.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "The form expired" context "cast-svelte" %}{% endblock title %}
+
+{% block heading %}{% translate "The form expired" context "cast-svelte" %}{% endblock heading %}
+
+{% block message %}{% translate "For your safety this form is only valid for a while. Go back, reload the page and send it again." context "cast-svelte" %}{% endblock message %}

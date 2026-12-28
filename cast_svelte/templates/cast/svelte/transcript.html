@@ -1,0 +1,35 @@
+{% extends "./base.html" %}
+{% load cast_svelte_tags i18n %}
+
+{% block title %}{% if episode %}{% blocktranslate trimmed with title=episode.title context "cast-svelte" %}Transcript: {{ title }}{% endblocktranslate %}{% else %}{% translate "Transcript" context "cast-svelte" %}{% endif %}{% endblock title %}
+
+{% block description %}
+  {% if episode %}<meta name="description" content="{% blocktranslate trimmed with title=episode.title context "cast-svelte" %}Everything said in “{{ title }}”, with links to each moment.{% endblocktranslate %}">{% else %}{{ block.super }}{% endif %}
+{% endblock description %}
+
+{% block main %}
+  <article class="sv-post sv-transcript-page">
+    <header class="sv-post__head">
+      <h1>{% if episode %}{% blocktranslate trimmed with title=episode.title context "cast-svelte" %}Transcript: {{ title }}{% endblocktranslate %}{% else %}{% translate "Transcript" context "cast-svelte" %}{% endif %}</h1>
+      {% if episode %}
+        {% firstof episode_url episode.url as episode_address %}
+        <p class="sv-byline">
+          <time datetime="{{ episode.visible_date|date:"c" }}">{{ episode.visible_date|date }}</time>
+          <a href="{% svelte_link episode_address %}">{% translate "Back to the episode" context "cast-svelte" %}</a>
+        </p>
+      {% endif %}
+    </header>
+    {% svelte_turns transcript as turns %}
+    {% for turn in turns %}
+      <section class="sv-turn">
+        <p class="sv-turn__head">
+          {% if turn.speaker %}<strong>{{ turn.speaker }}</strong>{% endif %}
+          {% if episode_address %}<a href="{{ episode_address }}?t={{ turn.start|svelte_seconds }}">{{ turn.start|svelte_timestamp }}</a>{% else %}<span>{{ turn.start|svelte_timestamp }}</span>{% endif %}
+        </p>
+        <p>{% for segment in turn.segments %}{{ segment.text }} {% endfor %}</p>
+      </section>
+    {% empty %}
+      <p>{% translate "This episode has no transcript text yet." context "cast-svelte" %}</p>
+    {% endfor %}
+  </article>
+{% endblock main %}

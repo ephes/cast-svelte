@@ -1,0 +1,38 @@
+from cast_svelte.body import load_images, prepare_body
+
+
+def body(html: str, **options) -> str:
+    return prepare_body(html, **{"first_level": 2, "first_image_is_visible": False, **options})
+
+
+def test_headings_continue_the_outline_without_gaps():
+    html = '<h3 id="a">A</h3><h5>B</h5><h3>C</h3><h4 title="x > y">D</h4>'
+    assert body(html) == '<h2 id="a">A</h2><h3>B</h3><h2>C</h2><h3 title="x > y">D</h3>'
+    assert body("<h1>A</h1><h2>B</h2>", first_level=3) == "<h3>A</h3><h4>B</h4>"
+
+
+def test_only_a_visible_first_image_loads_at_once():
+    html = '<p>Text</p><img src="a.jpg" sizes="100vw" loading="lazy"><img src="b.jpg">'
+    first, second = body(html, first_image_is_visible=True).split("<img")[1:]
+    assert 'fetchpriority="high"' in first and "lazy" not in first and "42rem" in first
+    assert 'loading="lazy"' in second
+    assert "fetchpriority" not in body(f"<p>{'word ' * 100}</p>{html}", first_image_is_visible=True)
+
+
+def test_a_link_around_an_image_without_a_description_gets_a_name():
+    assert 'aria-label="Open the image"' in body('<a href="a.jpg"><img src="a.jpg" alt=""></a>')
+    assert "aria-label" not in body('<a href="a.jpg"><img src="a.jpg" alt="A cat"></a>')
+
+
+def test_code_can_be_scrolled_with_the_keyboard():
+    assert (
+        body('<div class="highlight"><pre>x</pre></div>') == '<div class="highlight"><pre tabindex="0">x</pre></div>'
+    )
+
+
+def test_gallery_thumbnails_keep_their_width():
+    html = (
+        '<picture><source class="cast-gallery-source" srcset="a.avif" sizes="120px">'
+        '<img class="cast-gallery-thumbnail" src="a.jpg" sizes="120px"></picture>'
+    )
+    assert load_images(html, first_image_is_visible=False).count('sizes="120px"') == 2

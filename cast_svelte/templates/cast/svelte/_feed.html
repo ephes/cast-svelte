@@ -1,0 +1,10 @@
+{% load cast_svelte_tags i18n %}
+{% svelte_absolute rss as rss_address %}
+{% with field_id=feed_name|slugify %}
+  <div class="sv-feed">
+    <label for="sv-feed-{{ field_id }}">{{ feed_name }}, RSS</label>
+    <input class="sv-field" id="sv-feed-{{ field_id }}" type="text" dir="ltr" readonly value="{{ rss_address }}">
+    <button class="sv-button" type="button" hidden data-sv-copy="sv-feed-{{ field_id }}" data-copied="{% translate "Copied" context "cast-svelte" %}">{% translate "Copy" context "cast-svelte" %}</button>
+    <p><a href="{{ rss }}">RSS<span class="sv-hidden"> {{ feed_name }}</span></a> <a href="{{ atom }}">Atom<span class="sv-hidden"> {{ feed_name }}</span></a></p>
+  </div>
+{% endwith %}

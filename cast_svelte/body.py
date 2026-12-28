@@ -1,0 +1,110 @@
+"""Prepare the HTML of a post body for the page it appears on.
+
+Editors write posts without knowing where they are shown: the same body appears
+in a list below an ``<h2>`` and on its own page below the ``<h1>``, and its
+images come from django-cast's shared image template. This module adjusts the
+rendered HTML:
+
+- headings continue the outline of the page without skipping a level,
+- the image a reader sees first loads at once, all others while scrolling, and
+  every image names the width it really gets,
+- a link that only contains an image without alternative text gets a name,
+- code blocks can be scrolled with the keyboard.
+"""
+
+import re
+
+from django.utils.html import escape, strip_tags
+from django.utils.translation import pgettext
+
+ATTRIBUTES = r"""(?:[^<>"']|"[^"]*"|'[^']*')*"""
+HEADING = re.compile(rf"<(/?)h([1-6])\b({ATTRIBUTES})>", re.IGNORECASE)
+IMAGE = re.compile(rf"<(img|source)\b({ATTRIBUTES})>", re.IGNORECASE)
+IMAGE_LINK = re.compile(
+    rf"<a\b({ATTRIBUTES})>(\s*(?:<picture\b{ATTRIBUTES}>\s*)?(?:<source\b{ATTRIBUTES}>\s*)*"
+    rf"<img\b({ATTRIBUTES})>\s*(?:</picture>\s*)?</a>)",
+    re.IGNORECASE,
+)
+CODE_BLOCK = re.compile(r'(<div class="highlight"><pre)(?=>)', re.IGNORECASE)
+EMPTY_ALT = re.compile(r"""\balt\s*=\s*(?:""|'')""", re.IGNORECASE)
+
+# Width of an image in the reading column, see --sv-measure in the stylesheet.
+IMAGE_SIZES = "(min-width: 46rem) 42rem, 100vw"
+# An image behind more text than this starts below the first screen of a phone.
+FIRST_SCREEN_CHARACTERS = 350
+
+
+def attribute(attributes: str, name: str) -> re.Match[str] | None:
+    return re.search(rf"""(?<![\w-]){name}\s*=\s*(?:"([^"]*)"|'([^']*)')""", attributes, re.IGNORECASE)
+
+
+def without_attribute(attributes: str, name: str) -> str:
+    match = attribute(attributes, name)
+    return attributes[: match.start()].rstrip() + attributes[match.end() :] if match else attributes
+
+
+def outline_headings(html: str, first_level: int) -> str:
+    """Let the headings start at ``first_level`` and never skip a level on the way down."""
+    levels = [int(match[2]) for match in HEADING.finditer(html) if not match[1]]
+    if not levels:
+        return html
+    shift = first_level - min(levels)
+    previous = first_level - 1
+    current = first_level
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal previous, current
+        if match[1]:
+            return f"</h{current}>"
+        current = min(int(match[2]) + shift, previous + 1, 6)
+        previous = current
+        return f"<h{current}{match[3]}>"
+
+    return HEADING.sub(replace, html)
+
+
+def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_SIZES) -> str:
+    """Set the loading order and the rendered width of the images in the text."""
+    seen = 0
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal seen
+        tag, attributes = match[1].lower(), match[2].rstrip(" \n\t/")
+        # Gallery thumbnails name their own width.
+        in_text = "cast-gallery" not in attributes and "sv-" not in attributes
+        if in_text and attribute(attributes, "sizes"):
+            attributes = f'{without_attribute(attributes, "sizes")} sizes="{sizes}"'
+        if tag == "source":
+            return f"<source{attributes}>"
+        seen += 1
+        attributes = without_attribute(without_attribute(attributes, "loading"), "fetchpriority")
+        # Browsers read the attributes in order: a lazy image must say so before its address.
+        if (
+            seen == 1
+            and first_image_is_visible
+            and len(strip_tags(html[: match.start()]).strip()) < (FIRST_SCREEN_CHARACTERS)
+        ):
+            return f'<img fetchpriority="high"{attributes}>'
+        return f'<img loading="lazy" decoding="async"{without_attribute(attributes, "decoding")}>'
+
+    return IMAGE.sub(replace, html)
+
+
+def name_image_links(html: str) -> str:
+    """Name links around an image without alternative text, for example to the full-size file."""
+
+    def replace(match: re.Match[str]) -> str:
+        link, rest, image = match[1], match[2], match[3]
+        named = attribute(link, "aria-label") or attribute(link, "title") or attribute(link, "aria-labelledby")
+        if named or (attribute(image, "alt") and not EMPTY_ALT.search(image)):
+            return match[0]
+        return f'<a{link} aria-label="{escape(pgettext("cast-svelte", "Open the image"))}">{rest}'
+
+    return IMAGE_LINK.sub(replace, html)
+
+
+def prepare_body(html: str, *, first_level: int, first_image_is_visible: bool) -> str:
+    html = outline_headings(html, first_level)
+    html = load_images(html, first_image_is_visible=first_image_is_visible)
+    html = name_image_links(html)
+    return CODE_BLOCK.sub(r'\1 tabindex="0"', html)

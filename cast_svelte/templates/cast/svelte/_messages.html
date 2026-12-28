@@ -1,0 +1,12 @@
+{% load i18n %}
+{% for message in messages %}
+  <p class="sv-message" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">
+    <strong>
+      {% if message.level >= 40 %}{% translate "Error:" context "cast-svelte" %}
+      {% elif message.level >= 30 %}{% translate "Warning:" context "cast-svelte" %}
+      {% elif message.level >= 25 %}{% translate "Done:" context "cast-svelte" %}
+      {% else %}{% translate "Note:" context "cast-svelte" %}{% endif %}
+    </strong>
+    {{ message }}
+  </p>
+{% endfor %}

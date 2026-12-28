@@ -1,0 +1,70 @@
+{% extends "./base.html" %}
+{% load cast_svelte_tags i18n wagtailcore_tags %}
+
+{% block title %}{% if is_podcast %}{% translate "Subscribe" context "cast-svelte" %}{% else %}{% translate "Feeds" context "cast-svelte" %}{% endif %} – {{ blog.title }}{% endblock title %}
+
+{% block page_header %}
+  {% with is_feed_page=True %}{% include "./_header.html" %}{% endwith %}
+{% endblock page_header %}
+
+{% block main %}
+  {% svelte_subscribe all_formats=True as options %}
+  <header class="sv-intro">
+    <h1>{% if is_podcast %}{% blocktranslate trimmed with title=blog.title context "cast-svelte" %}Subscribe to {{ title }}{% endblocktranslate %}{% else %}{% translate "Feeds" context "cast-svelte" %}{% endif %}</h1>
+    {% if blog.description %}<div class="sv-intro__text">{{ blog.description|richtext }}</div>{% endif %}
+  </header>
+  <div class="sv-ways">
+    {% if options.platforms %}
+      <section class="sv-way">
+        <h2>{% translate "Listen in your podcast app" context "cast-svelte" %}</h2>
+        <ul class="sv-links">
+          {% for link in options.platforms %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    {% block podlove_subscribe_button %}{% endblock podlove_subscribe_button %}
+    {% if podcast_feeds and options.formats %}
+      <section class="sv-way">
+        <h2>{% translate "Use the feed in any other app" context "cast-svelte" %}</h2>
+        <p>{% translate "Copy this address into your podcast app." context "cast-svelte" %}</p>
+        {% for feed in podcast_feeds %}
+          {% if feed.format == options.formats.0 %}
+            {% include "./_feed.html" with feed_name=feed.format_label rss=feed.rss_url atom=feed.atom_url %}
+          {% endif %}
+        {% endfor %}
+        {% if options.formats|length > 1 %}
+          <h3>{% translate "Other formats" context "cast-svelte" %}</h3>
+          <ul class="sv-links">
+            {% for feed in podcast_feeds %}
+              {% if feed.format in options.formats and feed.format != options.formats.0 %}
+                <li>{{ feed.format_label }}: <a href="{{ feed.rss_url }}">RSS<span class="sv-hidden"> {{ feed.format_label }}</span></a> <a href="{{ feed.atom_url }}">Atom<span class="sv-hidden"> {{ feed.format_label }}</span></a></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% svelte_newsletter_form as newsletter_form %}
+    {% if newsletter_form %}
+      <section class="sv-way sv-newsletter">
+        <h2>{% translate "By email" context "cast-svelte" %}</h2>
+        {{ newsletter_form }}
+      </section>
+    {% endif %}
+    {% if blog_feed_url %}
+      <section class="sv-way">
+        <h2>{% translate "In a feed reader" context "cast-svelte" %}</h2>
+        <p>{% translate "A feed reader collects new posts from the sites you follow." context "cast-svelte" %}</p>
+        {% include "./_feed.html" with feed_name="Blog" rss=blog_feed_url atom=blog_atom_feed_url %}
+      </section>
+    {% endif %}
+    {% if options.follow %}
+      <section class="sv-way">
+        <h2>{% translate "Follow" context "cast-svelte" %}</h2>
+        <ul class="sv-links">
+          {% for link in options.follow %}<li><a href="{{ link.url }}"{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.label }}</a></li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+{% endblock main %}

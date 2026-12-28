@@ -1,0 +1,593 @@
+# German translation of cast-svelte.
+# This file is distributed under the same license as the cast-svelte package.
+msgid ""
+msgstr ""
+"Project-Id-Version: cast-svelte\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 00:20+0100\n"
+"PO-Revision-Date: 2026-12-28 00:20+0100\n"
+"Last-Translator: cast-svelte contributors\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: body.py
+msgctxt "cast-svelte"
+msgid "Open the image"
+msgstr "Bild öffnen"
+
+#: subscribe.py
+msgctxt "cast-svelte"
+msgid "Email"
+msgstr "E-Mail"
+
+#: templates/cast/svelte/400.html
+msgctxt "cast-svelte"
+msgid "Bad request"
+msgstr "Ungültige Anfrage"
+
+#: templates/cast/svelte/400.html
+msgctxt "cast-svelte"
+msgid "The server could not understand this request."
+msgstr "Der Server konnte diese Anfrage nicht verstehen."
+
+#: templates/cast/svelte/403.html
+msgctxt "cast-svelte"
+msgid "Access denied"
+msgstr "Kein Zugriff"
+
+#: templates/cast/svelte/403.html
+msgctxt "cast-svelte"
+msgid "This page is not open to you."
+msgstr "Diese Seite ist für dich nicht freigegeben."
+
+#: templates/cast/svelte/403_csrf.html
+msgctxt "cast-svelte"
+msgid "The form expired"
+msgstr "Das Formular ist abgelaufen"
+
+#: templates/cast/svelte/403_csrf.html
+msgctxt "cast-svelte"
+msgid ""
+"For your safety this form is only valid for a while. Go back, reload the "
+"page and send it again."
+msgstr ""
+"Zu deiner Sicherheit gilt dieses Formular nur eine Zeit lang. Geh zurück, "
+"lade die Seite neu und schick es noch einmal ab."
+
+#: templates/cast/svelte/404.html
+msgctxt "cast-svelte"
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: templates/cast/svelte/404.html
+msgctxt "cast-svelte"
+msgid ""
+"There is nothing at this address. It may have moved, or the link has a typo."
+msgstr ""
+"Unter dieser Adresse ist nichts. Vielleicht ist die Seite umgezogen, oder "
+"der Link enthält einen Tippfehler."
+
+#: templates/cast/svelte/500.html
+msgctxt "cast-svelte"
+msgid "Server error"
+msgstr "Fehler auf dem Server"
+
+#: templates/cast/svelte/500.html
+msgctxt "cast-svelte"
+msgid ""
+"The page could not be loaded because of a problem on our side. Try again in "
+"a moment."
+msgstr ""
+"Die Seite konnte wegen eines Fehlers bei uns nicht geladen werden. Versuch "
+"es gleich noch einmal."
+
+#: templates/cast/svelte/_byline.html
+#, python-format
+msgctxt "cast-svelte"
+msgid "%(minutes)s min"
+msgstr "%(minutes)s Min."
+
+#: templates/cast/svelte/_entry.html templates/cast/svelte/_player.html
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Play %(title)s"
+msgstr "%(title)s abspielen"
+
+#: templates/cast/svelte/_entry.html
+msgctxt "cast-svelte"
+msgid "To the episode"
+msgstr "Zur Folge"
+
+#: templates/cast/svelte/_entry.html
+msgctxt "cast-svelte"
+msgid "Read more"
+msgstr "Weiterlesen"
+
+#: templates/cast/svelte/_error.html
+msgctxt "cast-svelte"
+msgid "Go to the start page"
+msgstr "Zur Startseite"
+
+#: templates/cast/svelte/_feed.html
+msgctxt "cast-svelte"
+msgid "Copied"
+msgstr "Kopiert"
+
+#: templates/cast/svelte/_feed.html
+msgctxt "cast-svelte"
+msgid "Copy"
+msgstr "Kopieren"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Search and filters"
+msgstr "Suche und Filter"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Search posts"
+msgstr "Beiträge durchsuchen"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Search"
+msgstr "Suchen"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Remove:"
+msgstr "Entfernen:"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Show everything"
+msgstr "Alles zeigen"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Filters"
+msgstr "Filter"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Categories"
+msgstr "Kategorien"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Tags"
+msgstr "Schlagwörter"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Find a tag"
+msgstr "Schlagwort finden"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Months"
+msgstr "Monate"
+
+#: templates/cast/svelte/_footer.html templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Follow"
+msgstr "Folgen"
+
+#: templates/cast/svelte/_footer.html templates/cast/svelte/_header.html
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: templates/cast/svelte/_footer.html templates/cast/svelte/_header.html
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Feeds"
+msgstr "Feeds"
+
+#: templates/cast/svelte/_footer.html
+msgctxt "cast-svelte"
+msgid "Theme of this site"
+msgstr "Theme dieser Seite"
+
+#: templates/cast/svelte/_footer.html
+msgctxt "cast-svelte"
+msgid "Keep this theme"
+msgstr "Dieses Theme behalten"
+
+#: templates/cast/svelte/_footer.html
+msgctxt "cast-svelte"
+msgid "Change"
+msgstr "Wechseln"
+
+#: templates/cast/svelte/_header.html
+msgctxt "cast-svelte"
+msgid "Site"
+msgstr "Seite"
+
+#: templates/cast/svelte/_header.html
+msgctxt "cast-svelte"
+msgid "Appearance"
+msgstr "Darstellung"
+
+#: templates/cast/svelte/_header.html
+msgctxt "cast-svelte"
+msgid "Auto"
+msgstr "Auto"
+
+#: templates/cast/svelte/_header.html
+msgctxt "cast-svelte"
+msgid "Light"
+msgstr "Hell"
+
+#: templates/cast/svelte/_header.html
+msgctxt "cast-svelte"
+msgid "Dark"
+msgstr "Dunkel"
+
+#: templates/cast/svelte/_messages.html
+msgctxt "cast-svelte"
+msgid "Error:"
+msgstr "Fehler:"
+
+#: templates/cast/svelte/_messages.html
+msgctxt "cast-svelte"
+msgid "Warning:"
+msgstr "Warnung:"
+
+#: templates/cast/svelte/_messages.html
+msgctxt "cast-svelte"
+msgid "Done:"
+msgstr "Erledigt:"
+
+#: templates/cast/svelte/_messages.html
+msgctxt "cast-svelte"
+msgid "Note:"
+msgstr "Hinweis:"
+
+#: templates/cast/svelte/_player.html
+msgctxt "cast-svelte"
+msgid "Audio player"
+msgstr "Audioplayer"
+
+#: templates/cast/svelte/_player.html
+msgctxt "cast-svelte"
+msgid "Chapters"
+msgstr "Kapitel"
+
+#: templates/cast/svelte/_player.html templates/cast/svelte/transcript.html
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Transcript"
+msgstr "Transkript"
+
+#: templates/cast/svelte/_player.html texts.py
+msgctxt "cast-svelte"
+msgid "Open the transcript as a page"
+msgstr "Transkript als eigene Seite öffnen"
+
+#: templates/cast/svelte/base.html
+msgctxt "cast-svelte"
+msgid "Start page"
+msgstr "Startseite"
+
+#: templates/cast/svelte/base.html
+msgctxt "cast-svelte"
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"
+
+#: templates/cast/svelte/blog_list_of_posts.html
+#, python-format
+msgctxt "cast-svelte"
+msgid "Page %(number)s"
+msgstr "Seite %(number)s"
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Archive"
+msgstr "Archiv"
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Each leaf is a month: the larger, the more episodes."
+msgstr "Jedes Blatt ist ein Monat: je größer, desto mehr Folgen."
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Each leaf is a month: the larger, the more posts."
+msgstr "Jedes Blatt ist ein Monat: je größer, desto mehr Beiträge."
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Each leaf is a year: the larger, the more episodes."
+msgstr "Jedes Blatt ist ein Jahr: je größer, desto mehr Folgen."
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Each leaf is a year: the larger, the more posts."
+msgstr "Jedes Blatt ist ein Jahr: je größer, desto mehr Beiträge."
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "RSS and more"
+msgstr "RSS und mehr"
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "No post matches this search and these filters."
+msgstr "Zu dieser Suche und diesen Filtern gibt es keinen Beitrag."
+
+#: templates/cast/svelte/blog_list_of_posts.html
+msgctxt "cast-svelte"
+msgid "Nothing has been published here yet."
+msgstr "Hier ist noch nichts erschienen."
+
+#: templates/cast/svelte/feed_detail.html
+#, python-format
+msgctxt "cast-svelte"
+msgid "Subscribe to %(title)s"
+msgstr "%(title)s abonnieren"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Listen in your podcast app"
+msgstr "In deiner Podcast-App hören"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Use the feed in any other app"
+msgstr "Den Feed in einer anderen App nutzen"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Copy this address into your podcast app."
+msgstr "Kopiere diese Adresse in deine Podcast-App."
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "Other formats"
+msgstr "Andere Formate"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "By email"
+msgstr "Per E-Mail"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "In a feed reader"
+msgstr "Im Feedreader"
+
+#: templates/cast/svelte/feed_detail.html
+msgctxt "cast-svelte"
+msgid "A feed reader collects new posts from the sites you follow."
+msgstr "Ein Feedreader sammelt neue Beiträge der Seiten, denen du folgst."
+
+#: templates/cast/svelte/pagination.html
+msgctxt "cast-svelte"
+msgid "Pages"
+msgstr "Seiten"
+
+#: templates/cast/svelte/pagination.html
+msgctxt "cast-svelte"
+msgid "Newer"
+msgstr "Neuere"
+
+#: templates/cast/svelte/pagination.html
+msgctxt "cast-svelte"
+msgid "Page"
+msgstr "Seite"
+
+#: templates/cast/svelte/pagination.html
+msgctxt "cast-svelte"
+msgid "Older"
+msgstr "Ältere"
+
+#: templates/cast/svelte/post.html
+msgctxt "cast-svelte"
+msgid "Comments"
+msgstr "Kommentare"
+
+#: templates/cast/svelte/post.html
+msgctxt "cast-svelte"
+msgid "Write a comment"
+msgstr "Kommentar schreiben"
+
+#: templates/cast/svelte/post.html
+msgctxt "cast-svelte"
+msgid "All episodes"
+msgstr "Alle Folgen"
+
+#: templates/cast/svelte/post.html
+msgctxt "cast-svelte"
+msgid "All posts"
+msgstr "Alle Beiträge"
+
+#: templates/cast/svelte/transcript.html
+#, python-format
+msgctxt "cast-svelte"
+msgid "Transcript: %(title)s"
+msgstr "Transkript: %(title)s"
+
+#: templates/cast/svelte/transcript.html
+#, python-format
+msgctxt "cast-svelte"
+msgid "Everything said in “%(title)s”, with links to each moment."
+msgstr "Alles, was in „%(title)s“ gesagt wird, mit Links zu jeder Stelle."
+
+#: templates/cast/svelte/transcript.html
+msgctxt "cast-svelte"
+msgid "Back to the episode"
+msgstr "Zurück zur Folge"
+
+#: templates/cast/svelte/transcript.html texts.py
+msgctxt "cast-svelte"
+msgid "This episode has no transcript text yet."
+msgstr "Zu dieser Folge gibt es noch kein Transkript."
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Now playing"
+msgstr "Läuft gerade"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "The audio could not be loaded"
+msgstr "Das Audio konnte nicht geladen werden"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Position in the episode"
+msgstr "Stelle in der Folge"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Stop and close the player"
+msgstr "Anhalten und Player schließen"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Link copied"
+msgstr "Link kopiert"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Copying is blocked here"
+msgstr "Kopieren ist hier gesperrt"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Back %(count)s seconds"
+msgstr "%(count)s Sekunden zurück"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Forward %(count)s seconds"
+msgstr "%(count)s Sekunden vor"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Playback speed %(rate)s×. Change to %(next)s×"
+msgstr "Tempo %(rate)s×. Auf %(next)s× wechseln"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Copy link to this moment"
+msgstr "Link zu dieser Stelle kopieren"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid ""
+"The audio could not be loaded. Check your connection and press play again."
+msgstr ""
+"Das Audio konnte nicht geladen werden. Prüf deine Verbindung und drück noch "
+"einmal auf Abspielen."
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "%(number)s of %(total)s"
+msgstr "%(number)s von %(total)s"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Picture %(number)s of %(total)s"
+msgstr "Bild %(number)s von %(total)s"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Close the picture view"
+msgstr "Bildansicht schließen"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Previous picture"
+msgstr "Vorheriges Bild"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Next picture"
+msgstr "Nächstes Bild"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "%(time)s of %(duration)s"
+msgstr "%(time)s von %(duration)s"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Matching titles"
+msgstr "Passende Titel"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "The transcript could not be loaded."
+msgstr "Das Transkript konnte nicht geladen werden."
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Load transcript again"
+msgstr "Transkript noch einmal laden"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Loading transcript…"
+msgstr "Transkript wird geladen …"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Search the transcript"
+msgstr "Transkript durchsuchen"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "Follow playback"
+msgstr "Der Wiedergabe folgen"
+
+#: texts.py
+msgctxt "cast-svelte"
+msgid "1 line matches"
+msgstr "1 Treffer"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "%(count)s lines match"
+msgstr "%(count)s Treffer"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Play from %(time)s"
+msgstr "Ab %(time)s abspielen"
+
+#: texts.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Pause %(title)s"
+msgstr "%(title)s anhalten"

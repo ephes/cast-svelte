@@ -1,0 +1,23 @@
+{% load cast_svelte_tags i18n wagtailcore_tags %}
+{% svelte_main_audio page as audio %}
+<article class="sv-post">
+  {% if not audio or audio.chaptermarks.all|length > 1 %}<svg class="sv-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#sv-beam"/></svg>{% endif %}
+  <header class="sv-post__head">
+    <h1>{{ page.title }}</h1>
+    {% svelte_names episode_contributors as names %}
+    {% include "./_byline.html" %}
+  </header>
+  {% if audio %}
+    {% include "./_player.html" with is_main=True %}
+  {% else %}
+    <div class="sv-post__mobile"><div>{% svelte_small_mobile page %}</div></div>
+  {% endif %}
+  {% block episode_contributors %}
+    {% if episode_contributors %}{% include "cast/contributors.html" %}{% endif %}
+  {% endblock episode_contributors %}
+  <div class="sv-prose sv-post__body">
+    {% svelte_body first_level=2 first_image_is_visible=True %}
+      {% for block in page.body %}{% include_block block %}{% endfor %}
+    {% endsvelte_body %}
+  </div>
+</article>

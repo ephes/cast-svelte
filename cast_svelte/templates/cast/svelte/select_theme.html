@@ -1,0 +1,13 @@
+{% load i18n %}
+<ul class="sv-themes">
+  {% for slug, name in template_base_dir_choices %}
+    <li>
+      <form action="{% url "cast:select-theme" %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="template_base_dir" value="{{ slug }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <button class="sv-button" type="submit"{% if slug == template_base_dir %} aria-current="true"{% endif %}>{{ name }}</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>

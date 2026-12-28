@@ -1,0 +1,8 @@
+{% load cast_svelte_tags i18n %}
+<p class="sv-byline">
+  <time datetime="{{ page.visible_date|date:"c" }}">{{ page.visible_date|date }}</time>
+  {% if audio.duration %}
+    <span>{% blocktranslate trimmed with minutes=audio.duration.total_seconds|svelte_minutes context "cast-svelte" %}{{ minutes }} min{% endblocktranslate %}</span>
+  {% endif %}
+  {% if names %}<span>{{ names|join:", " }}</span>{% elif page.owner %}<span>{{ page.owner.username|title }}</span>{% endif %}
+</p>

@@ -1,0 +1,10 @@
+{% load cast_svelte_tags i18n wagtailcore_tags %}
+{% if render_for_feed %}
+  {% for block in page.body %}
+    {% if block.block_type != "detail" or render_detail %}{% include_block block %}{% endif %}
+  {% endfor %}
+{% elif render_detail %}
+  {% include "./_detail.html" %}
+{% else %}
+  {% include "./_entry.html" %}
+{% endif %}

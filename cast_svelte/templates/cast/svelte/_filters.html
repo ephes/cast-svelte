@@ -1,0 +1,67 @@
+{% load cast_svelte_tags i18n %}
+<section class="sv-finder" aria-label="{% translate "Search and filters" context "cast-svelte" %}">
+  {% if filterset.form.fields.search %}
+    <form class="sv-search" method="get" role="search">
+      {% for name, value in filters.kept %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label class="sv-hidden" for="sv-search">{% translate "Search posts" context "cast-svelte" %}</label>
+      <span class="sv-search__field">
+        <input class="sv-field" id="sv-search" type="search" name="search" value="{{ request.GET.search }}"
+               placeholder="{% translate "Search posts" context "cast-svelte" %}"
+               {% if page.search_suggestions_api_url %}data-sv-suggest="{{ page.search_suggestions_api_url }}"{% endif %}>
+      </span>
+      <button class="sv-button" type="submit">{% translate "Search" context "cast-svelte" %}</button>
+    </form>
+  {% endif %}
+  {% if filters.active %}
+    <p class="sv-active">
+      {% for filter in filters.active %}
+        <a href="{{ filter.url }}"><span class="sv-hidden">{% translate "Remove:" context "cast-svelte" %} </span>{{ filter.name }}</a>
+      {% endfor %}
+      <a class="sv-active__all" href="{% svelte_link blog_address %}">{% translate "Show everything" context "cast-svelte" %}</a>
+    </p>
+  {% endif %}
+  {% if filters.categories or filters.tags or filters.years or filters.order %}
+    <details class="sv-filters">
+      <summary>{% translate "Filters" context "cast-svelte" %}</summary>
+      <div class="sv-filters__groups">
+        {% if filters.order %}
+          <section>
+            <h2>{% translate "Order" context "cast-svelte" %}</h2>
+            <ul class="sv-options">
+              {% for option in filters.order %}
+                <li><a href="{{ option.url }}"{% if option.selected %} aria-current="true"{% endif %}>
+                  {% if option.id == "newest" %}{% translate "Newest first" context "cast-svelte" %}{% else %}{% translate "Oldest first" context "cast-svelte" %}{% endif %}
+                </a></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+        {% if filters.categories %}
+          <section>
+            <h2>{% translate "Categories" context "cast-svelte" %}</h2>
+            {% include "./_options.html" with options=filters.categories only %}
+          </section>
+        {% endif %}
+        {% if filters.tags %}
+          <section>
+            <h2>{% translate "Tags" context "cast-svelte" %}</h2>
+            {% if filters.tags|length > 12 %}
+              <input class="sv-field" type="search" aria-controls="sv-tags" data-sv-narrow
+                     aria-label="{% translate "Find a tag" context "cast-svelte" %}" placeholder="{% translate "Find a tag" context "cast-svelte" %}">
+            {% endif %}
+            {% include "./_options.html" with options=filters.tags list_id="sv-tags" only %}
+          </section>
+        {% endif %}
+        {% if filters.years %}
+          <section>
+            <h2>{% translate "Months" context "cast-svelte" %}</h2>
+            {% for year in filters.years %}
+              <h3>{{ year.year }}</h3>
+              {% include "./_options.html" with options=year.months only %}
+            {% endfor %}
+          </section>
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+</section>

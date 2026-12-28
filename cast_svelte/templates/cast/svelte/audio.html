@@ -1,0 +1,4 @@
+{% load cast_svelte_tags i18n %}
+{# The audio of an episode stands above the text already; feeds carry it as an enclosure. #}
+{% svelte_is_main_audio page value audios as is_main %}
+{% if not render_for_feed and not is_main %}{% include "./_player.html" with audio=value is_main=False %}{% endif %}

@@ -1,0 +1,69 @@
+{% extends "./base.html" %}
+{% load cast_svelte_tags i18n wagtailcore_tags %}
+
+{% block meta %}
+  {{ block.super }}
+  {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+{% endblock meta %}
+
+{% block title %}{{ page.seo_title|default:page.title }}{% if page_number and page_number != 1 %} – {% blocktranslate trimmed with number=page_number context "cast-svelte" %}Page {{ number }}{% endblocktranslate %}{% endif %}{% endblock title %}
+
+{% block description %}
+  <meta name="description" content="{% firstof page.search_description page.subtitle page.title %}">
+{% endblock description %}
+
+{% block page_header %}
+  {% with is_overview=True %}{% include "./_header.html" %}{% endwith %}
+{% endblock page_header %}
+
+{% block main %}
+  {% svelte_filters as filters %}
+  <header class="sv-intro{% if filters.years %} sv-intro--mobile{% endif %}{% if page.title|length > 16 %} sv-intro--long{% endif %}">
+    {% if filters.years %}<svg class="sv-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#sv-beam"/></svg>{% endif %}
+    <h1>{{ page.title }}</h1>
+    {% if filters.years %}
+      {% translate "Archive" context "cast-svelte" as archive_name %}
+      <nav class="sv-archive" aria-label="{{ archive_name }}">
+        {% svelte_archive_mobile filters archive_name %}
+        <p class="sv-caption">
+          {% if filters.years|length == 1 %}
+            {% if subscribe.is_podcast %}{% translate "Each leaf is a month: the larger, the more episodes." context "cast-svelte" %}{% else %}{% translate "Each leaf is a month: the larger, the more posts." context "cast-svelte" %}{% endif %}
+          {% else %}
+            {% if subscribe.is_podcast %}{% translate "Each leaf is a year: the larger, the more episodes." context "cast-svelte" %}{% else %}{% translate "Each leaf is a year: the larger, the more posts." context "cast-svelte" %}{% endif %}
+          {% endif %}
+        </p>
+      </nav>
+    {% endif %}
+    <div class="sv-intro__body">
+      {% svelte_cover blog as cover %}
+      {% if cover %}<p class="sv-cover"><img src="{{ cover.url }}" alt="{{ cover.alt }}" width="{{ cover.width }}" height="{{ cover.height }}"></p>{% endif %}
+      {% if page.subtitle %}<p class="sv-intro__subtitle">{{ page.subtitle }}</p>{% endif %}
+      {% if page.description %}<div class="sv-intro__text">{{ page.description|richtext }}</div>{% endif %}
+      {% if subscribe.platforms %}
+        <ul class="sv-links">
+          {% for link in subscribe.platforms %}
+            {% if link.id in "apple_podcasts spotify youtube" %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endif %}
+          {% endfor %}
+          <li><a href="{% svelte_link subscribe.page_url %}">{% translate "RSS and more" context "cast-svelte" %}</a></li>
+        </ul>
+      {% endif %}
+    </div>
+  </header>
+  {% include "./_filters.html" %}
+  {% svelte_audios posts as audios %}
+  {% svelte_speakers posts as speakers %}
+  <div class="sv-entries">
+    {% for post in posts %}
+      {% include "./post_body.html" with page=post render_detail=False %}
+    {% empty %}
+      <p class="sv-empty">
+        {% if filters.active %}
+          {% translate "No post matches this search and these filters." context "cast-svelte" %}
+        {% else %}
+          {% translate "Nothing has been published here yet." context "cast-svelte" %}
+        {% endif %}
+      </p>
+    {% endfor %}
+  </div>
+  {% include "./pagination.html" %}
+{% endblock main %}

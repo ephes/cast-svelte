@@ -1,0 +1,50 @@
+{% load cast_svelte_tags i18n %}
+{# The server's version has the size of the Svelte component that replaces it, see Controls.svelte. #}
+{% svelte_player audio page is_main as payload %}
+{% if payload.sources %}
+  {% svelte_json payload audio.pk|stringformat:"d"|svelte_audio_element_id %}
+  <section class="sv-player" aria-label="{% translate "Audio player" context "cast-svelte" %}">
+    <div class="sv-player__controls" data-sv-player="{{ audio.pk }}">
+      <button class="sv-play" type="button" data-sv-play="{{ audio.pk }}"
+              aria-label="{% blocktranslate trimmed with title=payload.title context "cast-svelte" %}Play {{ title }}{% endblocktranslate %}">
+        {% include "./_icon.html" with name="play" only %}
+      </button>
+      <div class="sv-player__track">
+        <span class="sv-slider"></span>
+        <p class="sv-player__times"><span>0:00</span><span>{{ payload.duration|svelte_duration }}</span></p>
+      </div>
+      <div class="sv-player__tools"></div>
+      <p class="sv-player__status"></p>
+    </div>
+    <noscript>
+      <audio controls preload="none">
+        {% for source in payload.sources %}<source src="{{ source.src }}" type="{{ source.type }}">{% endfor %}
+      </audio>
+    </noscript>
+    {% if is_main and payload.chapters|length > 1 %}
+      <div class="sv-player__mobile" data-sv-chapters="{{ audio.pk }}"><div>{% svelte_chapter_mobile payload %}</div></div>
+    {% endif %}
+    {% if payload.chapters %}
+      <details class="sv-chapters" open>
+        <summary>{% translate "Chapters" context "cast-svelte" %}</summary>
+        <ol data-sv-chapters="{{ audio.pk }}">
+          {% svelte_chapters payload as chapters %}
+          {% for chapter in chapters %}
+            <li class="{{ chapter.color }}"><a href="{% svelte_moment chapter.start %}" data-sv-seek="{{ chapter.start|stringformat:"s" }}"><span>{{ chapter.title }}</span> <time datetime="{{ chapter.start|svelte_iso_duration }}">{{ chapter.start|svelte_duration }}</time></a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+    {% if payload.transcript %}
+      <details class="sv-transcript">
+        <summary>{% translate "Transcript" context "cast-svelte" %}</summary>
+        <div data-sv-transcript="{{ audio.pk }}">
+          {# This address belongs to the audio of the episode, not to another one in its text. #}
+          {% if is_main and episode_transcript_url %}
+            <a href="{{ episode_transcript_url }}">{% translate "Open the transcript as a page" context "cast-svelte" %}</a>
+          {% endif %}
+        </div>
+      </details>
+    {% endif %}
+  </section>
+{% endif %}

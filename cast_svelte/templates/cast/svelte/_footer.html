@@ -1,0 +1,33 @@
+{% load cast_svelte_tags i18n %}
+<footer id="sv-footer" class="sv-footer">
+  <nav class="sv-footer__links" aria-label="{% translate "Follow" context "cast-svelte" %}">
+    {% if subscribe.page_url %}
+      <a href="{% svelte_link subscribe.page_url %}">
+        {% if subscribe.is_podcast %}{% translate "Subscribe" context "cast-svelte" %}{% else %}{% translate "Feeds" context "cast-svelte" %}{% endif %}
+      </a>
+    {% endif %}
+    {% for link in subscribe.follow %}
+      <a href="{{ link.url }}"{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.label }}</a>
+    {% endfor %}
+    {# Sites add their own links here, for example an imprint. #}
+    {% include "./_footer_links.html" %}
+  </nav>
+  {% svelte_themes as themes %}
+  {% if request and themes|length > 1 %}
+    {% url "cast:select-theme" as select_theme_url %}
+    {% svelte_is_preview as is_preview %}
+    <form class="sv-theme" action="{{ select_theme_url }}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% svelte_return_path %}">
+      <label for="sv-theme">{% translate "Theme of this site" context "cast-svelte" %}</label>
+      <select class="sv-field" id="sv-theme" name="template_base_dir">
+        {% for slug, name in themes %}
+          <option value="{{ slug }}"{% if slug == "svelte" %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <button class="sv-button" type="submit">
+        {% if is_preview %}{% translate "Keep this theme" context "cast-svelte" %}{% else %}{% translate "Change" context "cast-svelte" %}{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</footer>

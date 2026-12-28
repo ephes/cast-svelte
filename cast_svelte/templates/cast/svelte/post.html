@@ -1,0 +1,34 @@
+{% extends "./base.html" %}
+{% load cast_svelte_tags i18n static %}
+
+{% block meta %}
+  {{ block.super }}
+  <link rel="canonical" href="{{ absolute_page_url }}">
+  {% block social_meta %}
+    {% include "cast/includes/post_social_meta.html" %}
+  {% endblock social_meta %}
+{% endblock meta %}
+
+{% block title %}{{ page.seo_title|default:page.title }}{% endblock title %}
+
+{% block description %}
+  <meta name="description" content="{{ page.search_description|default:page.title }}">
+{% endblock description %}
+
+{% block main %}
+  {% include "./post_body.html" with render_detail=True %}
+  {% if comments_are_enabled %}
+    {% load comments %}
+    <section class="sv-comments" id="comments" aria-label="{% translate "Comments" context "cast-svelte" %}">
+      <h2>{% translate "Comments" context "cast-svelte" %}</h2>
+      {% render_comment_list for page %}
+      <h3>{% translate "Write a comment" context "cast-svelte" %}</h3>
+      {% render_comment_form for page %}
+    </section>
+  {% endif %}
+  <p class="sv-back"><a href="{% svelte_link blog_url %}">{% if subscribe.is_podcast %}{% translate "All episodes" context "cast-svelte" %}{% else %}{% translate "All posts" context "cast-svelte" %}{% endif %}</a></p>
+{% endblock main %}
+
+{% block javascript %}
+  {% if comments_are_enabled %}<script data-sv-script defer src="{% static "fluent_comments/js/ajaxcomments.js" %}"></script>{% endif %}
+{% endblock javascript %}

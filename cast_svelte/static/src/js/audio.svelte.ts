@@ -1,0 +1,282 @@
+/** The one audio player of the site: every play button, the player and the bar show this state. */
+import { t } from "./texts";
+
+export interface Chapter {
+  start: number;
+  title: string;
+}
+
+/** django-cast's player payload (`cast.player.build_player_payload`) plus the name of the show. */
+export interface Episode {
+  audioId: number;
+  title: string;
+  show: string;
+  duration: number | null;
+  permalink?: string;
+  poster: string;
+  sources: { type: string; src: string }[];
+  chapters: Chapter[];
+  transcript: { url: string } | null;
+}
+
+const STORE = "cast-svelte:player";
+export const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+const REMEMBERED_EPISODES = 50;
+/** An episode this close to its end starts again from the beginning. */
+const FINISHED_SECONDS = 15;
+
+interface Saved {
+  rate?: number;
+  /** Pairs of audio id and seconds, the last played episode at the end. */
+  positions?: [number, number][];
+}
+
+function readSaved(): Saved {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function save(changes: Saved): void {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ ...readSaved(), ...changes }));
+  } catch {
+    // Without storage an episode starts from the beginning.
+  }
+}
+
+function savePosition(audioId: number, position: number): void {
+  const { positions } = readSaved();
+  const others = Array.isArray(positions) ? positions.filter(([id]) => id !== audioId) : [];
+  if (position) others.push([audioId, position]);
+  save({ positions: others.slice(-REMEMBERED_EPISODES) });
+}
+
+export function savedPosition(audioId: number): number {
+  const positions = readSaved().positions;
+  const position = Array.isArray(positions) ? positions.find(([id]) => id === audioId)?.[1] : 0;
+  return typeof position === "number" && position > 0 ? position : 0;
+}
+
+export function chapterAt(chapters: Chapter[], time: number): number {
+  return chapters.findLastIndex((chapter) => chapter.start <= time);
+}
+
+class Player {
+  episode = $state.raw<Episode | null>(null);
+  playing = $state(false);
+  loading = $state(false);
+  failed = $state(false);
+  time = $state(0);
+  duration = $state(0);
+  buffered = $state(0);
+  rate = $state(1);
+  muted = $state(false);
+
+  #audio: HTMLAudioElement | undefined;
+  /** Where playback begins once the browser knows the file. */
+  #startAt: number | undefined;
+  #savedAt = 0;
+  /** Whether the listener played or moved the episode. A link to a moment alone is no progress. */
+  #moved = false;
+
+  constructor() {
+    const rate = readSaved().rate;
+    if (rate && RATES.includes(rate)) this.rate = rate;
+  }
+
+  isCurrent(episode: Episode): boolean {
+    return this.episode?.audioId === episode.audioId;
+  }
+
+  toggle(episode: Episode): void {
+    if (this.isCurrent(episode) && (this.playing || this.loading)) this.pause();
+    else this.play(episode);
+  }
+
+  play(episode: Episode, at?: number): void {
+    if (!this.isCurrent(episode)) this.#load(episode, at);
+    else if (this.failed) this.#load(episode, at ?? this.time);
+    else if (at !== undefined) this.seek(at);
+    this.#moved = true;
+    const audio = this.#element();
+    this.failed = false;
+    this.loading = audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+    const attempt = audio.play();
+    attempt?.catch((error: DOMException) => {
+      // A newer source or a pause ended this attempt; only its own failure counts.
+      if (error.name === "AbortError" || !this.isCurrent(episode)) return;
+      this.loading = false;
+      if (error.name !== "NotAllowedError") this.failed = true;
+    });
+  }
+
+  /** Show the episode at a moment without playing it. */
+  prepare(episode: Episode, at: number): void {
+    this.#load(episode, at);
+  }
+
+  pause(): void {
+    this.loading = false;
+    this.#audio?.pause();
+  }
+
+  /** Stop and forget the episode; the bar goes away. */
+  close(): void {
+    this.#remember();
+    this.episode = null;
+    this.playing = this.loading = this.failed = false;
+    const audio = this.#audio;
+    if (!audio) return;
+    audio.pause();
+    audio.replaceChildren();
+    audio.removeAttribute("src");
+    audio.load();
+  }
+
+  seek(time: number): void {
+    const target = Math.min(Math.max(0, time), this.duration || Infinity);
+    this.time = target;
+    this.#moved = true;
+    const audio = this.#audio;
+    if (audio && audio.readyState >= HTMLMediaElement.HAVE_METADATA) audio.currentTime = target;
+    else this.#startAt = target;
+    this.#remember();
+  }
+
+  skip(seconds: number): void {
+    this.seek(this.time + seconds);
+  }
+
+  nextRate(): number {
+    return RATES[(RATES.indexOf(this.rate) + 1) % RATES.length] ?? 1;
+  }
+
+  changeRate(): void {
+    this.rate = this.nextRate();
+    if (this.#audio) this.#audio.defaultPlaybackRate = this.#audio.playbackRate = this.rate;
+    save({ rate: this.rate });
+  }
+
+  toggleMuted(): void {
+    this.muted = !this.muted;
+    if (this.#audio) this.#audio.muted = this.muted;
+  }
+
+  #load(episode: Episode, at?: number): void {
+    this.#remember();
+    this.#moved = false;
+    const position = at ?? savedPosition(episode.audioId);
+    this.episode = episode;
+    this.duration = episode.duration ?? 0;
+    this.buffered = 0;
+    const finished = at === undefined && this.duration > 0 && position > this.duration - FINISHED_SECONDS;
+    this.time = finished ? 0 : position;
+    this.#startAt = this.time || undefined;
+    const audio = this.#element();
+    audio.replaceChildren(
+      ...episode.sources.map(({ src, type }) => {
+        const source = document.createElement("source");
+        source.src = src;
+        source.type = type;
+        return source;
+      }),
+    );
+    // The browser reports the last unusable source, not the audio element.
+    audio.lastElementChild?.addEventListener("error", () => {
+      if (this.isCurrent(episode)) this.#fail();
+    });
+    audio.load();
+    this.#describe(episode);
+  }
+
+  #fail(): void {
+    this.playing = this.loading = false;
+    this.failed = true;
+  }
+
+  #element(): HTMLAudioElement {
+    if (this.#audio) return this.#audio;
+    const audio = (this.#audio = new Audio());
+    audio.preload = "metadata";
+    audio.muted = this.muted;
+    audio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(audio.duration)) this.duration = audio.duration;
+      audio.defaultPlaybackRate = audio.playbackRate = this.rate;
+      if (this.#startAt !== undefined) audio.currentTime = this.#startAt;
+      this.#startAt = undefined;
+    });
+    audio.addEventListener("playing", () => {
+      this.playing = true;
+      this.loading = this.failed = false;
+    });
+    audio.addEventListener("waiting", () => (this.loading = !audio.paused));
+    audio.addEventListener("pause", () => {
+      this.playing = this.loading = false;
+      this.#remember();
+    });
+    audio.addEventListener("ended", () => {
+      const ended = this.episode;
+      this.playing = false;
+      this.time = 0;
+      audio.currentTime = 0;
+      if (ended) savePosition(ended.audioId, 0);
+    });
+    audio.addEventListener("error", () => {
+      if (this.episode) this.#fail();
+    });
+    audio.addEventListener("progress", () => {
+      const { buffered } = audio;
+      if (buffered.length) this.buffered = buffered.end(buffered.length - 1);
+    });
+    audio.addEventListener("timeupdate", () => {
+      if (this.#startAt !== undefined || !this.episode) return;
+      this.time = audio.currentTime;
+      if (Math.abs(this.time - this.#savedAt) > 5) this.#remember();
+    });
+    window.addEventListener("pagehide", () => this.#remember());
+    return audio;
+  }
+
+  #remember(): void {
+    const episode = this.episode;
+    if (!episode || !this.#moved || this.time < 1) return;
+    this.#savedAt = this.time;
+    savePosition(episode.audioId, Math.floor(this.time));
+  }
+
+  /** Lock screen, headset and keyboard media keys. */
+  #describe(episode: Episode): void {
+    const session = navigator.mediaSession;
+    if (!session || typeof MediaMetadata === "undefined") return;
+    session.metadata = new MediaMetadata({
+      title: episode.title,
+      artist: episode.show,
+      artwork: episode.poster ? [{ src: episode.poster }] : [],
+    });
+    const actions: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ["play", () => this.episode && this.play(this.episode)],
+      ["pause", () => this.pause()],
+      ["seekbackward", () => this.skip(-15)],
+      ["seekforward", () => this.skip(30)],
+      ["seekto", ({ seekTime }) => seekTime !== undefined && this.seek(seekTime)],
+    ];
+    for (const [action, handler] of actions) {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // An older browser without this action.
+      }
+    }
+  }
+}
+
+export const player = new Player();
+
+export function playLabel(episode: Episode): string {
+  const active = player.isCurrent(episode) && (player.playing || player.loading);
+  return t(active ? "Pause %(title)s" : "Play %(title)s", { title: episode.title });
+}

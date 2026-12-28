@@ -1,0 +1,283 @@
+"""The pages of the theme as the server sends them: complete without JavaScript."""
+
+import json
+import re
+from datetime import UTC, datetime
+
+import pytest
+from cast import devdata
+from cast.models import Audio, Contributor, Episode, EpisodeContributor, Post
+from cast.models.theme import get_required_template_names, get_template_base_dir_choices
+from django.db import connection
+from django.template.loader import get_template, render_to_string
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+from django.utils import translation
+from wagtail.images import get_image_model
+from wagtail.images.models import SourceImageIOError
+from wagtail.images.tests.utils import get_test_image_file
+
+from cast_svelte.csp import COLOR_SCHEME_SCRIPT_HASH
+
+THEME = "svelte"
+Image = get_image_model()
+
+
+def get(client, url, **data):
+    response = client.get(url, data)
+    assert response.status_code == 200, response.status_code
+    return response.content.decode()
+
+
+def one(pattern: str, html: str) -> str:
+    found = re.findall(pattern, html, re.DOTALL)
+    assert len(found) == 1, f"{len(found)} × {pattern}"
+    return found[0]
+
+
+def test_theme_is_complete_and_selectable():
+    assert (THEME, "Svelte") in get_template_base_dir_choices()
+    names = [name if name.endswith(".html") else f"{name}.html" for name in get_required_template_names()]
+    assert names
+    for name in names:
+        assert get_template(f"cast/{THEME}/{name}").origin.name
+
+
+def test_overview_has_its_content_in_the_html(client, episode):
+    html = get(client, episode.blog.url)
+
+    assert one(r"<h1>(.*?)</h1>", html) == episode.blog.title
+    assert "About the <b>show</b>" in html
+    entry = one(r"<article class=\"sv-entry.*?</article>", html)
+    assert episode.title in one(r"<h2[^>]*>(.*?)</h2>", entry)
+    assert f'data-sv-play="{episode.podcast_audio_id}"' in entry
+    payload = json.loads(one(rf'<script id="sv-audio-{episode.podcast_audio_id}"[^>]*>(.*?)</script>', html))
+    assert payload["title"] == episode.title
+    assert payload["show"] == episode.blog.title
+    assert payload["permalink"].endswith(episode.url)
+    assert one(r'<link rel="canonical" href="([^"]*)"', html).endswith(episode.blog.url)
+    assert 'content="index, follow"' in html
+
+
+def test_an_episode_whose_text_has_no_audio_block_can_be_played_from_the_list(client, episode):
+    episode.body = json.dumps(devdata.create_python_body())
+    episode.save()
+
+    assert f'data-sv-play="{episode.podcast_audio_id}"' in get(client, episode.blog.url)
+    assert f'data-sv-player="{episode.podcast_audio_id}"' in get(client, episode.url)
+
+
+def test_episode_has_one_player_with_chapters_and_transcript(client, episode):
+    html = get(client, episode.url)
+
+    assert one(r"<h1>(.*?)</h1>", html) == episode.title
+    one(r'data-sv-player="(\d+)"', html)
+    chapters = one(r"<ol data-sv-chapters.*?</ol>", html)
+    assert re.findall(r'href="\?t=(\d+)"', chapters) == ["0", "70"]
+    assert "Second chapter" in chapters
+    transcript = one(r"<div data-sv-transcript.*?</div>", html)
+    assert reverse("cast:episode-transcript", args=[episode.blog.slug, episode.slug]) in transcript
+    assert "<noscript>" in html and "<audio controls" in html
+    assert '"@type": "PodcastEpisode"' in html
+
+
+def test_feed_carries_no_player(client, episode):
+    url = reverse("cast:podcast_feed_rss", kwargs={"slug": episode.blog.slug, "audio_format": "mp3"})
+    feed = client.get(url).content.decode()
+    assert episode.title in feed
+    assert "sv-player" not in feed
+
+
+def test_transcript_page_links_each_turn_to_its_moment(client, episode):
+    html = get(client, reverse("cast:episode-transcript", args=[episode.blog.slug, episode.slug]))
+    assert "Second part." in html
+    assert f'href="{episode.url}?t=1"' in html
+
+
+def test_search_and_filters_work_as_links_and_a_form(client, episode):
+    html = get(client, episode.blog.url, search="nothing like this")
+    assert "No post matches" in html
+    assert "“nothing like this”" in html
+    month = f"{episode.visible_date:%Y-%m}"
+    html = get(client, episode.blog.url, date_facets=month, page=1)
+    assert f'<input type="hidden" name="date_facets" value="{month}">' in html
+    assert 'name="page"' not in html
+    assert 'aria-current="true"' in one(r"<h2>Months</h2>.*?</section>", html)
+
+
+def test_overview_needs_the_same_queries_for_more_episodes(client, episode):
+    def count():
+        client.get(episode.blog.url)
+        with CaptureQueriesContext(connection) as queries:
+            get(client, episode.blog.url)
+        return len(queries)
+
+    before = count()
+    for number in range(3):
+        devdata.create_episode(
+            blog=episode.blog,
+            num=number + 2,
+            body=json.dumps(devdata.create_python_body()),
+            podcast_audio=episode.podcast_audio,
+        )
+    assert count() <= before + 1
+
+
+def test_subscribe_page_has_copyable_feeds(client, episode):
+    html = get(client, reverse("cast:feed_detail", args=[episode.blog.slug]))
+    addresses = re.findall(r'<input[^>]*type="text"[^>]*value="([^"]*)"', html)
+    assert len(addresses) == 2
+    assert all(address.startswith("http://testserver/") for address in addresses)
+    assert "https://podcasts.apple.com/" in html
+
+
+def test_a_blog_hidden_from_search_engines_says_so(client, episode):
+    blog = episode.blog
+    blog.noindex = True
+    blog.save()
+    assert 'content="noindex, nofollow"' in get(client, blog.url)
+    assert 'content="noindex, nofollow"' in get(client, episode.url)
+
+
+def test_comments_are_rendered_and_styled_by_the_theme(client, episode):
+    html = get(client, episode.url)
+    assert "js-comments-form" in html
+    assert "fluent_comments/js/ajaxcomments.js" in html
+    assert "ajaxcomments.css" not in html
+
+
+def test_the_theme_can_be_changed_and_a_preview_kept(client, podcast):
+    html = get(client, podcast.url)
+    form = one(r'<form class="sv-theme".*?</form>', html)
+    assert "Change" in form
+    assert '<option value="svelte" selected>' in form
+
+    podcast.template_base_dir = "plain"
+    podcast.save()
+    preview = get(client, podcast.url, theme=THEME, search="a")
+    form = one(r'<form class="sv-theme".*?</form>', preview)
+    assert "Keep this theme" in form
+    assert f'name="next" value="{podcast.url}?search=a"' in form
+    assert f'href="{podcast.url}?theme=svelte"' in preview
+
+
+@pytest.mark.parametrize("name", ["400", "403", "403_csrf", "404", "500"])
+def test_error_pages_need_no_context(name):
+    html = render_to_string(f"cast/svelte/{name}.html")
+    assert one(r"<h1>(.*?)</h1>", html) == one(r"<title>(.*?)</title>", html)
+    assert "noindex" in html
+
+
+def test_the_one_inline_script_matches_the_published_hash(client, podcast):
+    import base64
+    import hashlib
+
+    html = get(client, podcast.url)
+    script = one(r"<script data-sv-script>(.*?)</script>", html)
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    assert COLOR_SCHEME_SCRIPT_HASH == f"'sha256-{digest}'"
+
+
+def test_newsletter_pages_are_never_indexed():
+    html = render_to_string("cast/svelte/newsletter/base.html")
+    assert 'content="noindex, nofollow"' in html
+
+
+def test_a_written_post_with_audio_plays_from_list_and_page(client, episode):
+    post = Post(title="A note", slug="note", owner=episode.owner, body=episode.body.raw_data and episode.body)
+    episode.blog.add_child(instance=post)
+    assert not Episode.objects.filter(pk=post.pk).exists()
+    assert get(client, episode.blog.url).count('data-sv-play="') == 2
+    assert get(client, post.url).count('data-sv-player="') == 1
+
+
+def test_german_pages(client, episode, settings):
+    settings.LANGUAGE_CODE = "de"
+    with translation.override("de"):
+        html = get(client, episode.url)
+    assert '<html lang="de"' in html
+    assert "Kapitel" in html
+    texts = json.loads(one(r'<script id="sv-texts"[^>]*>(.*?)</script>', html))
+    assert texts["Follow playback"]
+
+
+def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):
+    bonus = Audio(user=episode.owner, title="Bonus", mp3=devdata.create_mp3_file())
+    bonus.save(duration=False, cache_file_sizes=False)
+    devdata.create_transcript(audio=bonus, podlove={"transcripts": []})
+    body = devdata.add_audio_to_body(body=devdata.create_python_body(), audio=bonus)
+    episode.body = json.dumps(devdata.add_audio_to_body(body=body, audio=episode.podcast_audio))
+    episode.save()
+
+    for url in (episode.blog.url, episode.url):
+        html = get(client, url)
+        assert html.count(f'data-sv-player="{bonus.pk}"') == 1
+        assert html.count(f'id="sv-audio-{episode.podcast_audio_id}"') == 1
+    # Only the episode has a page for its transcript.
+    page_url = reverse("cast:episode-transcript", args=[episode.blog.slug, episode.slug])
+    assert get(client, episode.url).count(page_url) == 1
+
+
+def test_the_archive_mobile_leads_to_a_year_and_then_to_its_months(client, episode):
+    older = Post(title="Old note", slug="old", owner=episode.owner, visible_date=datetime(2020, 5, 4, tzinfo=UTC))
+    episode.blog.add_child(instance=older)
+
+    html = get(client, episode.blog.url)
+    archive = one(r'<nav class="sv-archive".*?</nav>', html)
+    assert 'aria-label="2020 (1)"' in archive
+    assert "?date_after=2020-01-01&amp;date_before=2020-12-31" in archive
+
+    year = get(client, episode.blog.url, date_after="2020-01-01", date_before="2020-12-31")
+    assert "Old note" in year and episode.title not in one(r'<div class="sv-entries">(.*?)</main>', year)
+    assert re.search(r"Remove: </span>2020</a>", year)
+    assert 'aria-label="May (1)"' in one(r'<nav class="sv-archive".*?</nav>', year)
+
+
+def test_the_leaves_of_an_episode_play_its_chapters(client, episode):
+    mobile = one(r'<div class="sv-player__mobile".*?</div>', get(client, episode.url))
+    assert re.findall(r'data-sv-seek="(\d+)"', mobile) == ["0", "70"]
+    assert 'aria-hidden="true"' in mobile
+
+
+def test_chapters_share_number_color_and_moment_with_their_leaves(client, episode):
+    html = get(client, episode.url)
+
+    leaves = {
+        seek: (color, number)
+        for color, seek, number in re.findall(
+            r'<a class="(\w)"[^>]*data-sv-seek="([\d.]+)"><title>.*?</title>.*?<text[^>]*>(\d+)</text>', html
+        )
+    }
+    chapters = re.findall(r'<li class="(\w)"><a href="[^"]*" data-sv-seek="([\d.]+)">', html)
+    assert len(chapters) == 2
+    assert leaves == {f"{float(seek):g}": (color, str(n)) for n, (color, seek) in enumerate(chapters, 1)}
+
+
+def test_list_names_the_people_of_an_episode_and_shows_the_cover(client, episode):
+    names = ["Mara", "Tobias"]
+    for order, name in enumerate(names):
+        contributor = Contributor.objects.create(display_name=name, slug=name.lower())
+        EpisodeContributor.objects.create(episode=episode, contributor=contributor, sort_order=order)
+    hidden = Contributor.objects.create(display_name="Nobody", slug="nobody", visible=False)
+    EpisodeContributor.objects.create(episode=episode, contributor=hidden, sort_order=2)
+    image = Image.objects.create(title="Cover", file=get_test_image_file(size=(1500, 1500)))
+    blog = episode.blog
+    blog.cover_image, blog.cover_alt_text = image, "Two microphones"
+    blog.save()
+
+    html = get(client, blog.url)
+
+    assert "<span>Mara, Tobias</span>" in html
+    cover = one(r'<p class="sv-cover">(.*?)</p>', html)
+    assert 'alt="Two microphones" width="512" height="512"' in cover and ".webp" in cover
+
+
+def test_an_unreadable_cover_does_not_break_the_list(client, podcast, monkeypatch):
+    def fail(*args):
+        raise SourceImageIOError("The file is gone")
+
+    podcast.cover_image = Image.objects.create(title="Cover", file=get_test_image_file())
+    podcast.save()
+    monkeypatch.setattr(Image, "get_rendition", fail)
+
+    assert "sv-cover" not in get(client, podcast.url)

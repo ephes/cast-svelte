@@ -1,0 +1,155 @@
+import { flushSync, mount, tick, unmount } from "svelte";
+import { player } from "../js/audio.svelte";
+import { mountIslands, playFrom, unmountIslands } from "../js/islands.svelte";
+import { closeLightbox, openLightbox } from "../js/lightbox";
+import { suggestTitles } from "../js/suggestions";
+import Transcript from "../js/Transcript.svelte";
+import { episode, fakeMedia } from "./setup";
+
+beforeEach(() => {
+  fakeMedia();
+  localStorage.clear();
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+});
+afterEach(() => {
+  unmountIslands();
+  player.close();
+  flushSync();
+});
+
+test("replaces the server's controls and marks the running chapter", () => {
+  document.body.innerHTML = `
+    <script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script>
+    <div data-sv-player="7"><button>Play</button></div>
+    <ol data-sv-chapters="7"><li><a href="?t=0" data-sv-seek="0">Hello</a></li><li><a href="?t=120" data-sv-seek="120">Middle</a></li></ol>
+    <button data-sv-play="7">Play</button><div id="sv-bar"></div>`;
+  mountIslands();
+  flushSync();
+  expect(document.querySelectorAll("[data-sv-player] .sv-play")).toHaveLength(1);
+  playFrom("7", 130);
+  flushSync();
+  expect(document.querySelector("[aria-current]")!.textContent).toBe("Middle");
+  expect(document.querySelector("[data-sv-play]")!.getAttribute("aria-label")).toBe("Pause Fractions");
+  expect(document.querySelector("#sv-bar .sv-bar__chapter")!.textContent).toBe("Middle");
+  document.querySelector<HTMLButtonElement>(".sv-bar__close")!.click();
+  flushSync();
+  expect(document.querySelector(".sv-bar")).toBeNull();
+  expect(document.querySelector("[aria-current]")).toBeNull();
+});
+
+test("searches the transcript and plays from a line", async () => {
+  const cues = ["Hello there", "Fractions are fun"].map((text, index) => ({ start: index * 9, end: 9, speaker: "Ada", text }));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ cues })));
+  document.body.innerHTML = "";
+  const transcript = mount(Transcript, { target: document.body, props: { episode, page: "/t/" } });
+  await vi.waitFor(() => expect(document.querySelectorAll(".sv-line")).toHaveLength(2));
+  const search = document.querySelector<HTMLInputElement>("input[type=search]")!;
+  search.value = "fun";
+  search.dispatchEvent(new Event("input", { bubbles: true }));
+  await tick();
+  const lines = document.querySelectorAll<HTMLButtonElement>(".sv-line");
+  expect(lines).toHaveLength(1);
+  lines[0]!.click();
+  expect(player.time).toBe(9);
+  await unmount(transcript);
+});
+
+test("shows the pictures of a gallery and gives the focus back", async () => {
+  const link = (name: string) => `<li><a class="cast-gallery-link" href="/${name}.jpg" data-caption="${name}"><img alt="${name}"></a></li>`;
+  document.body.innerHTML = `<div class="cast-gallery"><ul>${link("one")}${link("two")}</ul></div>`;
+  const second = document.querySelectorAll<HTMLAnchorElement>("a")[1]!;
+  openLightbox(second);
+  flushSync();
+  const image = () => document.querySelector<HTMLImageElement>("dialog img")!;
+  expect(image().alt).toBe("two");
+  document.querySelector("dialog")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  await tick();
+  expect(image().alt).toBe("one");
+  document.querySelector<HTMLButtonElement>(".sv-lightbox__close")!.click();
+  await vi.waitFor(() => expect(document.querySelector("dialog")).toBeNull());
+  expect(document.activeElement).toBe(second);
+});
+
+test("suggests titles and opens them with the keyboard", async () => {
+  const suggestions = [{ id: 1, title: "Fractions", url: "#fractions", visible_date: "2026-01-02T10:00:00Z" }];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ query: "fr", suggestions })));
+  document.body.innerHTML = "<form><span><input type=search></span></form>";
+  const input = document.querySelector("input")!;
+  const remove = suggestTitles(input, "/suggest/");
+  flushSync();
+  input.value = "fr";
+  input.dispatchEvent(new Event("input"));
+  await vi.waitFor(() => expect(input.getAttribute("aria-expanded")).toBe("true"));
+  expect(String(vi.mocked(fetch).mock.calls[0]![0])).toContain("/suggest/?search=fr");
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true }));
+  flushSync();
+  expect(input.getAttribute("aria-activedescendant")).toBe("sv-suggestions-0");
+  const open = vi.spyOn(document.querySelector("[role=option] a") as HTMLAnchorElement, "click");
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+  expect(open).toHaveBeenCalled();
+  remove();
+});
+
+test("the controls continue where the listener stopped after the bar was closed", () => {
+  document.body.innerHTML = `<script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script><div data-sv-player="7"></div>`;
+  mountIslands();
+  playFrom("7", 130);
+  flushSync();
+  player.close();
+  flushSync();
+  expect(document.querySelector(".sv-player__times span")!.textContent).toBe("2:10");
+});
+
+test("dragging the position back to where it was lets it follow the audio again", () => {
+  document.body.innerHTML = `<script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script><div data-sv-player="7"></div>`;
+  mountIslands();
+  playFrom("7", 100);
+  flushSync();
+  const slider = document.querySelector<HTMLInputElement>("[data-sv-player] input")!;
+  for (const value of ["150", "100"]) {
+    slider.value = value;
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  slider.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  player.seek(200);
+  flushSync();
+  expect(slider.value).toBe("200");
+});
+
+test("shows lines of a transcript that begin at the same moment", async () => {
+  const cues = ["One", "Two", "Three"].map((text, index) => ({ start: 0, end: 9, speaker: index ? "Ben" : "Ada", text }));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ cues })));
+  document.body.innerHTML = "";
+  const transcript = mount(Transcript, { target: document.body, props: { episode, page: "" } });
+  await vi.waitFor(() => expect(document.querySelectorAll(".sv-line")).toHaveLength(3));
+  await unmount(transcript);
+});
+
+test("a change of the page closes the picture view", async () => {
+  document.body.innerHTML = `<div class="cast-gallery"><a class="cast-gallery-link" href="/one.jpg"><img alt="one"></a></div>`;
+  openLightbox(document.querySelector("a")!);
+  flushSync();
+  closeLightbox();
+  await vi.waitFor(() => expect(document.querySelector("dialog")).toBeNull());
+});
+
+test("suggestions that arrive after the field was left stay hidden", async () => {
+  const suggestions = [{ id: 1, title: "Fractions", url: "#", visible_date: "2026-01-02T10:00:00Z" }];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ suggestions })));
+  document.body.innerHTML = "<form><span><input type=search></span></form>";
+  const input = document.querySelector("input")!;
+  const remove = suggestTitles(input, "/suggest/");
+  flushSync();
+  input.value = "fr";
+  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new FocusEvent("blur"));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(input.getAttribute("aria-expanded")).toBe("false");
+  remove();
+});

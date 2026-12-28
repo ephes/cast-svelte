@@ -1,0 +1,21 @@
+{% load cast_svelte_tags i18n %}
+<header id="sv-header" class="sv-header">
+  {% firstof blog_address "/" as title_address %}
+  <a class="sv-header__title" href="{% svelte_link title_address %}"{% if is_overview %} aria-current="page"{% endif %}>{{ site_title }}</a>
+  <nav class="sv-header__links" aria-label="{% translate "Site" context "cast-svelte" %}">
+    {% for url, text in root_nav_links %}
+      {% if url != blog_address %}<a href="{{ url }}">{{ text }}</a>{% endif %}
+    {% endfor %}
+    {% if subscribe.page_url %}
+      <a href="{% svelte_link subscribe.page_url %}"{% if is_feed_page %} aria-current="page"{% endif %}>
+        {% if subscribe.is_podcast %}{% translate "Subscribe" context "cast-svelte" %}{% else %}{% translate "Feeds" context "cast-svelte" %}{% endif %}
+      </a>
+    {% endif %}
+  </nav>
+  <fieldset class="sv-appearance" data-sv-appearance hidden>
+    <legend class="sv-hidden">{% translate "Appearance" context "cast-svelte" %}</legend>
+    <label><input type="radio" name="sv-scheme" value="system" data-sv-scheme checked><span>{% translate "Auto" context "cast-svelte" %}</span></label>
+    <label><input type="radio" name="sv-scheme" value="light" data-sv-scheme><span>{% translate "Light" context "cast-svelte" %}</span></label>
+    <label><input type="radio" name="sv-scheme" value="dark" data-sv-scheme><span>{% translate "Dark" context "cast-svelte" %}</span></label>
+  </fieldset>
+</header>

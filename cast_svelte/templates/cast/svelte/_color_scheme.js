@@ -1,0 +1,1 @@
+(function(){try{var s=localStorage.getItem("cast-color-scheme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s}catch(e){}})();
