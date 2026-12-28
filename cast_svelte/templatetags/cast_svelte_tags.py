@@ -378,7 +378,9 @@ def svelte_small_mobile(page: Any, payload: dict[str, Any] | None = None) -> Saf
     # Very short ones stay visible.
     scale = max(2.3 if payload else 9, 4000 / sum(part.length for part in parts))
     leaves = [Leaf(part.length) for part in parts]
-    return mark_safe(mobile(leaves, 320, element_id=f"sv-m{page.pk}", centered=True, scale=scale))
+    return mark_safe(
+        mobile(leaves, 320, element_id=f"sv-m{getattr(page, 'pk', None) or 0}", centered=True, scale=scale)
+    )
 
 
 @register.simple_tag(takes_context=True)
