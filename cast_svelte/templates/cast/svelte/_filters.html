@@ -43,16 +43,6 @@
             {% include "./_options.html" with options=filters.categories only %}
           </section>
         {% endif %}
-        {% if filters.tags %}
-          <section>
-            <h2>{% translate "Tags" context "cast-svelte" %}</h2>
-            {% if filters.tags|length > 12 %}
-              <input class="sv-field" type="search" aria-controls="sv-tags" data-sv-narrow
-                     aria-label="{% translate "Find a tag" context "cast-svelte" %}" placeholder="{% translate "Find a tag" context "cast-svelte" %}">
-            {% endif %}
-            {% include "./_options.html" with options=filters.tags list_id="sv-tags" only %}
-          </section>
-        {% endif %}
         {% if filters.years %}
           <section>
             <h2>{% translate "Months" context "cast-svelte" %}</h2>
@@ -70,6 +60,16 @@
                 {% endfor %}
               </tbody>
             </table>
+          </section>
+        {% endif %}
+        {% if filters.tags %}
+          <section>
+            <h2>{% translate "Tags" context "cast-svelte" %}</h2>
+            {% if filters.tags|length > 12 %}
+              <input class="sv-field" type="search" aria-controls="sv-tags" data-sv-narrow
+                     aria-label="{% translate "Find a tag" context "cast-svelte" %}" placeholder="{% translate "Find a tag" context "cast-svelte" %}">
+            {% endif %}
+            {% include "./_options.html" with options=filters.tags list_id="sv-tags" only %}
           </section>
         {% endif %}
       </div>

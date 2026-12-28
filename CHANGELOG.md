@@ -6,6 +6,7 @@
   pages and the choice of a theme, rendered by Django and complete without JavaScript.
 - A design of mobiles: a leaf for each chapter, section or year, drawn by Django as SVG and moved by Svelte.
 - Search and filters as links, with the number of posts found and a calendar of all months.
+- The mobile of a post is its table of contents, and the headings carry the leaves of their sections.
 - Svelte 5 components for the audio player, the transcript that follows playback, the picture view and search
   suggestions.
 - Episodes keep playing across pages.

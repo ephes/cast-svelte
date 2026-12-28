@@ -91,6 +91,16 @@ msgctxt "cast-svelte"
 msgid "%(minutes)s min"
 msgstr "%(minutes)s Min."
 
+#: templates/cast/svelte/_detail.html templatetags/cast_svelte_tags.py
+msgctxt "cast-svelte"
+msgid "Sections"
+msgstr "Abschnitte"
+
+#: templates/cast/svelte/_detail.html
+msgctxt "cast-svelte"
+msgid "Each leaf is a section: the larger, the longer."
+msgstr "Jedes Blatt ist ein Abschnitt: je größer, desto länger."
+
 #: templates/cast/svelte/_entry.html templates/cast/svelte/_player.html
 #: texts.py
 #, python-format
@@ -191,6 +201,11 @@ msgstr "Kategorien"
 
 #: templates/cast/svelte/_filters.html
 msgctxt "cast-svelte"
+msgid "Months"
+msgstr "Monate"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
 msgid "Tags"
 msgstr "Schlagwörter"
 
@@ -198,11 +213,6 @@ msgstr "Schlagwörter"
 msgctxt "cast-svelte"
 msgid "Find a tag"
 msgstr "Schlagwort finden"
-
-#: templates/cast/svelte/_filters.html
-msgctxt "cast-svelte"
-msgid "Months"
-msgstr "Monate"
 
 #: templates/cast/svelte/_footer.html templates/cast/svelte/feed_detail.html
 msgctxt "cast-svelte"
@@ -460,6 +470,11 @@ msgstr "Zurück zur Folge"
 msgctxt "cast-svelte"
 msgid "This episode has no transcript text yet."
 msgstr "Zu dieser Folge gibt es noch kein Transkript."
+
+#: templatetags/cast_svelte_tags.py
+msgctxt "cast-svelte"
+msgid "Beginning"
+msgstr "Anfang"
 
 #: texts.py
 msgctxt "cast-svelte"

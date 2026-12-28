@@ -10,7 +10,8 @@ There is no Node service on the server.
 Every post hangs on the wall as a mobile. Each leaf is a chapter of the episode or a section of the text, as large as it
 is long, and the arms are balanced by its weight. The mobile at the top is the archive, with a leaf for each year.
 Django draws the mobiles as small SVGs. Springs of Svelte make them move: a leaf swings when it is touched, and during
-playback the mobile leans with the running chapter.
+playback the mobile leans with the running chapter. In a written post the mobile is the table of contents: its leaves lead
+to the sections, and it leans towards the one being read.
 
 ## What it has
 

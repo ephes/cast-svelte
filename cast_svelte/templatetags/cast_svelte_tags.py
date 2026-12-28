@@ -11,18 +11,19 @@ from django.template.loader import get_template
 from django.utils.encoding import escape_uri_path
 from django.utils.html import format_html, json_script
 from django.utils.safestring import SafeString, mark_safe
+from django.utils.translation import pgettext
 from wagtail.images.models import SourceImageIOError
 
-from cast_svelte.body import prepare_body
+from cast_svelte.body import mark_sections, prepare_body
 from cast_svelte.facets import filter_options, month_names
 from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
-from cast_svelte.parts import chapter_parts, text_parts
+from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
 from cast_svelte.subscribe import subscribe_options
 from cast_svelte.texts import translated_texts
 
 THEME = "svelte"
-# Leaves of the mobile of an episode. Beyond that, short chapters share one.
-MAX_CHAPTER_LEAVES = 40
+# Leaves of the mobile of an episode or a post. Beyond that, short chapters or sections share one.
+MAX_LEAVES = 40
 
 register = template.Library()
 
@@ -37,13 +38,37 @@ class BodyNode(template.Node):
         html = self.nodelist.render(context)
         if context.get("render_for_feed"):
             return html
-        return mark_safe(
-            prepare_body(
-                html,
-                first_level=int(options.get("first_level") or 2),
-                first_image_is_visible=bool(options.get("first_image_is_visible")),
-            )
+        html = prepare_body(
+            html,
+            first_level=int(options.get("first_level") or 2),
+            first_image_is_visible=bool(options.get("first_image_is_visible")),
         )
+        if not options.get("sections"):
+            return mark_safe(html)
+        context["post_text"] = text_with_sections(html)
+        return mark_safe("")
+
+
+def text_with_sections(html: str) -> dict[str, Any]:
+    """The text of a post and the mobile of its sections, which is its table of contents."""
+    parts = rendered_parts(html)
+    # One scale for all posts: a short one has a small mobile, a long one fills the column.
+    scale = max(20, 14000 / sum(part.length for part in parts))
+    drawing = {"large": True, "centered": True, "font_size": 24, "limit": MAX_LEAVES, "scale": scale}
+    colors = leaf_colors([Leaf(part.length) for part in parts], MAX_LEAVES)
+    has_sections = any(part.number for part in parts)
+    if not has_sections:
+        svg = mobile([Leaf(part.length) for part in parts], 620, element_id="sv-sections", **drawing)
+        return {"html": mark_safe(html), "mobile": mark_safe(svg), "has_sections": False}
+    html, ids = mark_sections(html, [color for part, color in zip(parts, colors, strict=True) if part.number])
+    leaves = [
+        Leaf(part.length, f"{part.number} {part.title}", f"#{ids[part.number - 1]}", str(part.number))
+        if part.number
+        else Leaf(part.length, pgettext("cast-svelte", "Beginning"), "#sv-text")
+        for part in parts
+    ]
+    svg = mobile(leaves, 620, element_id="sv-sections", name=pgettext("cast-svelte", "Sections"), **drawing)
+    return {"html": mark_safe(html), "mobile": mark_safe(svg), "has_sections": True}
 
 
 @register.tag
@@ -51,6 +76,9 @@ def svelte_body(parser: Parser, token: Token) -> BodyNode:
     """Adjust the HTML of a post body to its place on the page, see ``cast_svelte.body``.
 
     ``{% svelte_body first_level=3 first_image_is_visible=True %}…{% endsvelte_body %}``
+
+    With ``sections=True`` it shows nothing, but sets ``post_text`` for the page:
+    the text, its mobile, and whether it has sections.
     """
     options = token_kwargs(token.split_contents()[1:], parser)
     nodelist = parser.parse(("endsvelte_body",))
@@ -396,7 +424,7 @@ def svelte_chapter_mobile(context: Context, payload: dict[str, Any]) -> SafeStri
     ]
     element_id = f"sv-chapters-{payload['audioId']}"
     return mark_safe(
-        mobile(leaves, 620, element_id=element_id, large=True, centered=True, font_size=19, limit=MAX_CHAPTER_LEAVES)
+        mobile(leaves, 620, element_id=element_id, large=True, centered=True, font_size=19, limit=MAX_LEAVES)
     )
 
 
@@ -404,7 +432,7 @@ def svelte_chapter_mobile(context: Context, payload: dict[str, Any]) -> SafeStri
 def svelte_chapters(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """The chapters in the order of their leaves, each with the color of its leaf."""
     parts = chapter_parts(payload["chapters"], payload["duration"])
-    colors = leaf_colors([Leaf(part.length) for part in parts], MAX_CHAPTER_LEAVES)
+    colors = leaf_colors([Leaf(part.length) for part in parts], MAX_LEAVES)
     color_of = {part.number: color for part, color in zip(parts, colors, strict=True)}
     chapters = sorted(payload["chapters"], key=lambda chapter: chapter["start"])
     return [

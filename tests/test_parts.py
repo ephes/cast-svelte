@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from cast_svelte.parts import chapter_parts, text_parts
+from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
 
 
 def body(*blocks):
@@ -33,3 +33,16 @@ def test_sections_of_a_post_have_the_length_of_their_text():
 def test_a_post_without_sections_consists_of_its_paragraphs():
     assert [part.length for part in text_parts(body(("paragraph", "<p>a b</p><p>c</p>")))] == [2, 1]
     assert len(text_parts(body())) == len(text_parts(None)) == 1
+
+
+def test_smaller_headings_belong_to_their_section():
+    text = "<p>a</p><h2>One</h2><p>b</p><h3>Small</h3><p>c d</p><h2>Empty</h2><h2>Last</h2><p>e</p>"
+    expected = [("", 1, 0), ("One", 3, 1), ("Empty", 1, 2), ("Last", 1, 3)]
+    assert [(p.title, p.length, p.number) for p in text_parts(body(("paragraph", text)))] == expected
+    assert [(p.title, p.length, p.number) for p in rendered_parts(text)] == expected
+
+
+def test_rendered_text_counts_pictures_but_no_scripts():
+    parts = rendered_parts("<p>a <img src='x'></p><script>one two three</script><h2>Q &amp; A</h2><p>b</p>")
+    assert [(part.title, part.length) for part in parts] == [("", 41), ("Q & A", 1)]
+    assert [part.length for part in rendered_parts("<p>a b</p><p>c</p>")] == [2, 1]

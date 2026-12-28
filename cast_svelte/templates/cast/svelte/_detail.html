@@ -10,14 +10,30 @@
   {% if audio %}
     {% include "./_player.html" with is_main=True %}
   {% else %}
-    <div class="sv-post__mobile"><div>{% svelte_small_mobile page %}</div></div>
+    {% svelte_body first_level=2 first_image_is_visible=True sections=True %}
+      {% for block in page.body %}{% include_block block %}{% endfor %}
+    {% endsvelte_body %}
+    {% if post_text.has_sections %}
+      <nav class="sv-post__mobile" aria-label="{% translate "Sections" context "cast-svelte" %}" data-sv-sections>
+        <div>
+          {{ post_text.mobile }}
+          <p class="sv-caption">{% translate "Each leaf is a section: the larger, the longer." context "cast-svelte" %}</p>
+        </div>
+      </nav>
+    {% else %}
+      <div class="sv-post__mobile"><div>{{ post_text.mobile }}</div></div>
+    {% endif %}
   {% endif %}
   {% block episode_contributors %}
     {% if episode_contributors %}{% include "cast/contributors.html" %}{% endif %}
   {% endblock episode_contributors %}
-  <div class="sv-prose sv-post__body">
-    {% svelte_body first_level=2 first_image_is_visible=True %}
-      {% for block in page.body %}{% include_block block %}{% endfor %}
-    {% endsvelte_body %}
+  <div class="sv-prose sv-post__body" id="sv-text">
+    {% if post_text %}
+      {{ post_text.html }}
+    {% else %}
+      {% svelte_body first_level=2 first_image_is_visible=True %}
+        {% for block in page.body %}{% include_block block %}{% endfor %}
+      {% endsvelte_body %}
+    {% endif %}
   </div>
 </article>

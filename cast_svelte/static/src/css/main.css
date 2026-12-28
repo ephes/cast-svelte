@@ -491,6 +491,13 @@ path[id^="sv"] {
 .sv-header__links a:nth-child(3n) {
   --drop: 0.9rem;
 }
+@media (max-width: 40rem) {
+  .sv-header__links a {
+    max-width: 6.5rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
 /* The choice between day and evening hangs below a lamp. */
 .sv-appearance {
   --drop: 0.9rem;
@@ -550,7 +557,7 @@ path[id^="sv"] {
 }
 /* Long titles; the server knows how long they are. */
 .sv-intro--long h1 {
-  font-size: calc(var(--sv-size-hero) * 0.62);
+  font-size: calc(var(--sv-size-hero) * 0.6);
   line-height: 1;
 }
 /* Short titles, up to eight characters */
@@ -830,6 +837,7 @@ path[id^="sv"] {
 .sv-links a,
 .sv-entry__more a,
 .sv-back a,
+.sv-newsletter [type="submit"],
 .comments-form [type="submit"] {
   display: inline-flex;
   align-items: center;
@@ -855,7 +863,7 @@ path[id^="sv"] {
 .sv-button--main,
 .sv-search .sv-button,
 .comments-form [name="post"],
-.cast-newsletter [type="submit"] {
+.sv-newsletter [type="submit"] {
   border-radius: var(--sv-cut-2);
   background: var(--sv-accent);
   color: var(--sv-on-accent);
@@ -863,7 +871,7 @@ path[id^="sv"] {
 .sv-button--main:hover,
 .sv-search .sv-button:hover,
 .comments-form [name="post"]:hover,
-.cast-newsletter [type="submit"]:hover {
+.sv-newsletter [type="submit"]:hover {
   background: var(--sv-accent-strong);
   text-decoration: none;
 }
@@ -873,7 +881,7 @@ path[id^="sv"] {
 }
 .sv-field,
 .comments-form :is(input:not([type="submit"], [type="hidden"]), textarea),
-.cast-newsletter :is(input:not([type="submit"], [type="hidden"], [type="checkbox"]), select) {
+.sv-newsletter :is(input:not([type="hidden"]), textarea) {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.95rem;
@@ -1052,7 +1060,7 @@ details[open] > summary::before {
 }
 @media (min-width: 72rem) {
   .sv-filters__groups {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
   }
 }
 /* The panel opens below the search field and not only beside it. */
@@ -1309,9 +1317,51 @@ details[open] > summary::before {
 .sv-prose h2 {
   font-size: clamp(2rem, 1.6rem + 1.4vw, 2.875rem);
 }
+/* A section carries the leaf that it has in the mobile: same color, and in a text the same number. */
+.sv-section {
+  position: relative;
+  padding-inline-start: 3.5rem;
+  scroll-margin-top: 4rem;
+}
+.sv-prose {
+  counter-reset: section;
+}
+.sv-prose .sv-section {
+  margin-block: 1.9em 0.7em;
+  counter-increment: section;
+}
+.sv-section::before {
+  content: "";
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.5rem;
+  border-radius: 0 58% 52% 60%;
+  background: var(--leaf);
+  box-shadow: calc(var(--sv-shadow-x) * 0.4) calc(var(--sv-shadow-y) * 0.4) 0 var(--sv-shadow-color);
+  color: var(--on-leaf);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.sv-prose .sv-section::before {
+  content: counter(section);
+  content: counter(section) / "";
+}
+.sv-section::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: var(--sv-wire-width);
+  height: 3.25rem;
+  background: linear-gradient(to top, var(--sv-wire) 30%, transparent);
+}
 .sv-prose > :first-child,
-.sv-prose > :first-child > :first-child,
-.sv-prose > :first-child > :first-child > :first-child {
+.sv-prose > :first-child > :first-child:not(.sv-section),
+.sv-prose > :first-child > :first-child > :first-child:not(.sv-section) {
   margin-block-start: 0;
 }
 .sv-page {
@@ -1369,22 +1419,32 @@ details[open] > summary::before {
   border-width: var(--sv-wire-width) 0 0;
   border-radius: 50% / 100% 100% 0 0;
 }
+/* A quotation hangs beside its wire, with a leaf as the weight. */
 .sv-prose blockquote {
   position: relative;
-  padding-inline-start: 3.25rem;
+  margin-block: 1.5em;
+  padding-inline-start: 2.6rem;
   font: 560 var(--sv-size-3) / 1.18 var(--sv-title-font);
 }
-.sv-prose blockquote::before {
+.sv-prose blockquote::before,
+.sv-prose blockquote::after {
   content: "";
   position: absolute;
-  top: -0.6rem;
-  left: 0.2rem;
-  width: 1.7rem;
-  height: 4.2rem;
-  border-radius: 0 0 1.7rem 1.7rem;
-  background:
-    radial-gradient(1.7rem 2.6rem at 50% 2.5rem, var(--sv-accent) 49%, transparent 51%),
-    linear-gradient(var(--sv-wire), var(--sv-wire)) 50% 0 / var(--sv-wire-width) 1.4rem no-repeat;
+  left: 0.8rem;
+}
+.sv-prose blockquote::before {
+  inset-block: -0.6rem 1.2rem;
+  width: var(--sv-wire-width);
+  background: var(--sv-wire);
+}
+.sv-prose blockquote::after {
+  bottom: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: -0.5rem;
+  border-radius: 0 58% 52% 58%;
+  background: var(--sv-accent);
+  transform: rotate(45deg);
 }
 .sv-prose blockquote p {
   margin-block-end: 0.4em;
@@ -1466,7 +1526,7 @@ pre {
   line-height: 1.35;
 }
 .sv-prose :is(th, td) {
-  padding: 0.6rem 1rem 0.65rem;
+  padding: 0.6rem clamp(0.6rem, 2.5vw, 1rem) 0.65rem;
   text-align: start;
   vertical-align: baseline;
 }
@@ -1568,12 +1628,23 @@ figcaption,
 .sv-post__body {
   max-width: var(--sv-measure);
 }
-.sv-post__mobile a,
-.sv-player__mobile {
-  display: block;
+/* The mobile keeps the size that the server gave it: a long post has a large one. */
+.sv-post__mobile {
+  --label: 28px;
+  margin-block: 0 3.25rem;
 }
-.sv-post__mobile .sv-mobile {
-  width: min(100%, 24rem);
+:is(.sv-post__mobile, .sv-player__mobile) > div {
+  padding-top: 4rem;
+  background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 4rem no-repeat;
+}
+.sv-post__mobile .sv-caption {
+  margin-top: 2rem;
+  text-align: center;
+}
+/* the section that is being read */
+.sv-caption strong {
+  color: var(--sv-ink);
+  font: 560 var(--sv-size-3) / 1.1 var(--sv-title-font);
 }
 .sv-back {
   margin-block: 3rem 4rem;
@@ -1586,8 +1657,8 @@ figcaption,
     --half: clamp(12rem, 21vw, 19.5rem);
     display: grid;
     grid-template-columns:
-      [t0] minmax(0, 1fr) [tm] minmax(0, 1fr) [t1] clamp(2.5rem, 5.5vw, 5.5rem)
-      [m0] var(--half) [mm] var(--half) [m1];
+      [t0] minmax(0, max-content) [tm] minmax(0, max-content) [t1] minmax(0, 1fr) [t2]
+      clamp(2.5rem, 5.5vw, 5.5rem) [m0] var(--half) [mm] var(--half) [m1];
     grid-template-rows: clamp(4rem, 7vw, 6.5rem) repeat(5, auto) 1fr;
   }
   .sv-post > .sv-beam {
@@ -1610,19 +1681,19 @@ figcaption,
     display: contents;
   }
   .sv-beam ~ .sv-player > .sv-player__controls {
-    grid-area: 3 / t0 / 4 / t1;
+    grid-area: 3 / t0 / 4 / t2;
   }
   .sv-beam ~ .sv-player > .sv-chapters {
-    grid-area: 4 / t0 / 5 / t1;
+    grid-area: 4 / t0 / 5 / t2;
   }
   .sv-beam ~ .sv-player > .sv-transcript {
-    grid-area: 5 / t0 / 6 / t1;
+    grid-area: 5 / t0 / 6 / t2;
   }
   .sv-beam ~ .episode-contributors {
-    grid-area: 6 / t0 / 7 / t1;
+    grid-area: 6 / t0 / 7 / t2;
   }
   .sv-beam ~ .sv-post__body {
-    grid-area: 7 / t0 / 8 / t1;
+    grid-area: 7 / t0 / 8 / t2;
   }
   .sv-beam ~ .sv-post__mobile,
   .sv-beam ~ .sv-player > .sv-player__mobile {
@@ -1630,12 +1701,12 @@ figcaption,
     margin: 0;
     clip-path: inset(-1.5rem -8rem -8rem);
   }
-  .sv-beam ~ * :is(.sv-mobile, .sv-player__mobile > div),
-  .sv-beam ~ .sv-post__mobile > * {
-    display: block;
+  .sv-beam ~ .sv-player > .sv-player__mobile > div,
+  .sv-beam ~ .sv-post__mobile > div {
     position: sticky;
     top: 4rem;
-    width: 100%;
+    padding: 0;
+    background: none;
   }
   :is(.sv-player__mobile, .sv-post__mobile) > div::before {
     content: "";
@@ -1734,7 +1805,7 @@ figcaption,
 }
 .sv-player__mobile {
   --label: 25px;
-  margin: 1rem -0.6rem 2.5rem;
+  margin: 0 -0.6rem 2.5rem;
 }
 .sv-chapters ol {
   margin-block: 0.75rem 1rem;
@@ -1794,6 +1865,9 @@ figcaption,
 @media (min-width: 40rem) {
   .sv-player__mobile {
     --label: 19px;
+  }
+  .sv-post__mobile {
+    --label: 24px;
   }
 }
 @media (min-width: 40rem) and (max-width: 59.99rem) {
@@ -2060,55 +2134,91 @@ figcaption,
 .comment-wrapper .comment-cancel-reply-link {
   display: inline-block;
 }
-.comments-form .errorlist,
-.comments-form .invalid-feedback,
-.comments-form .error {
+.cast-newsletter-error,
+.comments-form :is(.errorlist, .invalid-feedback, .error) {
   color: light-dark(#8c1f0a, #ff9d85);
   font-weight: 600;
 }
 
 /* --- Subscribe ----------------------------------------------------------- */
 
-.sv-ways {
-  display: grid;
-  gap: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 7vw, 7rem);
-}
-.sv-way > p {
-  max-width: 30rem;
-  margin-block: 0.6rem 1.25rem;
+.sv-way {
+  break-inside: avoid;
+  padding-block: 3.75rem 1.5rem;
 }
 .sv-way > h2 {
+  margin-bottom: 1.1rem;
   font-size: var(--sv-size-3);
+  line-height: 1.15;
 }
 .sv-way > h3 {
-  margin-block: 1.75rem 0.75rem;
+  margin-block: 1.75rem 0.5rem;
   font-size: var(--sv-size-4);
 }
-.sv-way > .sv-links {
-  margin-top: 1rem;
+.sv-way > p {
+  max-width: 32rem;
+  margin-block-end: 1rem;
 }
 .sv-feed {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem 0.75rem;
+  gap: 0.4rem 0.75rem;
 }
 .sv-feed :is(label, p) {
   grid-column: 1 / -1;
 }
-.sv-feed label {
+.sv-feed label,
+.sv-newsletter label {
   font-weight: 600;
 }
 .sv-feed p {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.75rem;
+}
+.sv-feed p a,
+.sv-formats a {
+  padding-block: 0.45rem;
+}
+.sv-formats {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 0 2rem;
+  list-style: none;
+}
+.sv-formats li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.sv-formats li > :first-child {
+  padding-block: 0.45rem;
+}
+.cast-newsletter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+  max-width: 32rem;
+}
+.cast-newsletter-form p {
+  margin: 0;
+}
+.cast-newsletter-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.cast-newsletter-form :is(.cast-newsletter-note, .cast-newsletter-error) {
+  grid-column: 1 / -1;
+}
+.cast-newsletter-note {
+  color: var(--sv-muted);
+  font-size: var(--sv-size-small);
+  line-height: 1.4;
 }
 @media (min-width: 60rem) {
   .sv-ways {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .sv-way:nth-child(even) {
-    margin-top: 3.5rem;
+    columns: 2;
+    column-gap: clamp(2.5rem, 7vw, 7rem);
   }
 }
 
@@ -2171,7 +2281,9 @@ figcaption,
   padding: 0.5rem 0.75rem 0.6rem;
   border-radius: 1.6rem 0.7rem 1.4rem 0.8rem / 1rem 1.5rem 0.9rem 1.2rem;
   background: var(--sv-panel);
-  box-shadow: 0 0 0 1px rgb(238 243 234 / 0.18), var(--sv-shadow-x) var(--sv-shadow-y) 0 var(--sv-shadow-color);
+  box-shadow:
+    0 0 0 1px rgb(238 243 234 / 0.18),
+    calc(var(--sv-shadow-x) * 0.5) calc(var(--sv-shadow-y) * 0.5) 0 var(--sv-shadow-color);
   color: #eef3ea;
 }
 .sv-bar :focus-visible {

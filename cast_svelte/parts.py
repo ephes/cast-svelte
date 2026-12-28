@@ -6,11 +6,15 @@ is seconds or words; `cast_svelte.mobile` only compares them with each other.
 
 import re
 from collections.abc import Iterable
+from html import unescape
 from typing import Any, NamedTuple
 
 from django.utils.html import strip_tags
 
-HEADING = re.compile(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", re.IGNORECASE | re.DOTALL)
+HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h[1-6]>", re.IGNORECASE | re.DOTALL)
+# What the page adds for its scripts, not for its readers.
+UNSEEN = re.compile(r"<(script|style|template|noscript)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+MEDIA = re.compile(r"<(?:img|video|iframe)\b", re.IGNORECASE)
 PARAGRAPH = re.compile(r"</(?:p|li|blockquote|pre)>", re.IGNORECASE)
 # What an image, a gallery or a video weighs compared with words.
 MEDIA_WORDS = 40
@@ -56,32 +60,65 @@ def texts(blocks: Iterable[dict[str, Any]]) -> Iterable[tuple[str, str]]:
             yield "media", ""
 
 
+def _sections(pieces: Iterable[tuple[int, str, int]]) -> list[Part]:
+    """Join level, title and words of what follows each heading into the sections of the top level.
+
+    A text before the first heading has level 0. Smaller headings belong to their section.
+    """
+    pieces = list(pieces)
+    top = min((level for level, _, _ in pieces if level), default=0)
+    parts: list[Part] = []
+    number = 0
+    for level, title, words in pieces:
+        if level and level == top:
+            number += 1
+            parts.append(Part(words, title, number=number))
+        elif parts:
+            parts[-1] = parts[-1]._replace(length=parts[-1].length + words)
+        else:
+            parts.append(Part(words))
+    # A section is there, even if only its heading is.
+    return [part._replace(length=part.length or 1) for part in parts if part.length or part.number]
+
+
 def text_parts(body: Any) -> list[Part]:
     """One part for each section of a post, or for each paragraph when it has no sections."""
-    sections: list[Part] = []
+    pieces: list[tuple[int, str, int]] = [(0, "", 0)]
     paragraphs: list[Part] = []
 
-    def add(words: int, title: str | None = None) -> None:
-        if title is not None or not sections:
-            sections.append(Part(words, title or ""))
-        else:
-            sections[-1] = sections[-1]._replace(length=sections[-1].length + words)
+    def add(words: int) -> None:
+        level, title, before = pieces[-1]
+        pieces[-1] = (level, title, before + words)
 
     for kind, text in texts(getattr(body, "raw_data", None) or []):
         if kind == "heading":
-            add(0, strip_tags(text))
-            continue
-        if kind == "media":
+            pieces.append((2, strip_tags(text), 0))
+        elif kind == "media":
             add(MEDIA_WORDS)
             paragraphs.append(Part(MEDIA_WORDS))
-            continue
-        # Text, heading, text, heading, text …
-        for index, piece in enumerate(HEADING.split(text)):
-            if index % 2:
-                add(0, strip_tags(piece).strip())
-            else:
-                add(count_words(piece))
-        paragraphs += [Part(words) for piece in PARAGRAPH.split(text) if (words := count_words(piece))]
-    sections = [part for part in sections if part.length > 0]
-    parts = sections if len(sections) > 1 else paragraphs
-    return parts or [Part(1)]
+        else:
+            # Text, level, heading, text, level, heading, text …
+            start, *rest = HEADING.split(text)
+            add(count_words(start))
+            for level, title, following in zip(rest[::3], rest[1::3], rest[2::3], strict=True):
+                pieces.append((int(level), strip_tags(title).strip(), count_words(following)))
+            paragraphs += [Part(words) for piece in PARAGRAPH.split(text) if (words := count_words(piece))]
+    sections = _sections(pieces)
+    return (sections if len(sections) > 1 else paragraphs) or [Part(1)]
+
+
+def rendered_parts(html: str) -> list[Part]:
+    """The same for the finished HTML of a text, whose numbered parts are its top headings in their order."""
+
+    def weigh(piece: str) -> int:
+        return count_words(piece) + MEDIA_WORDS * len(MEDIA.findall(piece))
+
+    html = UNSEEN.sub("", html)
+    start, *rest = HEADING.split(html)
+    pieces = [(0, "", weigh(start))]
+    for level, title, following in zip(rest[::3], rest[1::3], rest[2::3], strict=True):
+        pieces.append((int(level), unescape(strip_tags(title)).strip(), weigh(following)))
+    sections = _sections(pieces)
+    if len(sections) > 1:
+        return sections
+    return [Part(words) for piece in PARAGRAPH.split(html) if (words := weigh(piece))] or [Part(1)]

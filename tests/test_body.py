@@ -1,4 +1,4 @@
-from cast_svelte.body import load_images, prepare_body
+from cast_svelte.body import load_images, mark_sections, prepare_body
 
 
 def body(html: str, **options) -> str:
@@ -36,3 +36,14 @@ def test_gallery_thumbnails_keep_their_width():
         '<img class="cast-gallery-thumbnail" src="a.jpg" sizes="120px"></picture>'
     )
     assert load_images(html, first_image_is_visible=False).count('sizes="120px"') == 2
+
+
+def test_sections_get_an_address_and_the_color_of_their_leaf():
+    html = (
+        '<h2>Für <b>alle</b></h2><h3>Small</h3><h2 class="big" id="own">Own</h2>'
+        "<h2>Comments</h2><h2>Für alle</h2><h2>!</h2>"
+    )
+    marked, ids = mark_sections(html, ["a", "b", "c", "d", "e"])
+    assert ids == ["fur-alle", "own", "comments-2", "fur-alle-2", "section"]
+    assert '<h2 id="fur-alle" class="sv-section a">Für <b>alle</b></h2><h3>Small</h3>' in marked
+    assert '<h2 id="own" class="big sv-section b">Own</h2>' in marked

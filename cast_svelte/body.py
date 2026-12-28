@@ -9,12 +9,14 @@ rendered HTML:
 - the image a reader sees first loads at once, all others while scrolling, and
   every image names the width it really gets,
 - a link that only contains an image without alternative text gets a name,
-- code blocks can be scrolled with the keyboard.
+- code blocks can be scrolled with the keyboard,
+- the sections of a post get an address and the color of their leaf in its mobile.
 """
 
 import re
 
 from django.utils.html import escape, strip_tags
+from django.utils.text import slugify
 from django.utils.translation import pgettext
 
 ATTRIBUTES = r"""(?:[^<>"']|"[^"]*"|'[^']*')*"""
@@ -61,6 +63,36 @@ def outline_headings(html: str, first_level: int) -> str:
         return f"<h{current}{match[3]}>"
 
     return HEADING.sub(replace, html)
+
+
+def mark_sections(html: str, colors: list[str]) -> tuple[str, list[str]]:
+    """Give the headings of the top level an id and the color of their leaf; also returns the ids."""
+    top = min((int(match[2]) for match in HEADING.finditer(html) if not match[1]), default=0)
+    taken = {*re.findall(r"""\bid\s*=\s*["']([^"']+)""", html), "comments"}
+    ids: list[str] = []
+
+    def replace(match: re.Match[str]) -> str:
+        if match[1] or int(match[2]) != top:
+            return match[0]
+        attributes, own = match[3], attribute(match[3], "id")
+        if own:
+            address = own[1] or own[2]
+        else:
+            title = re.split(r"</h[1-6]", html[match.end() :], maxsplit=1, flags=re.IGNORECASE)[0]
+            base = address = slugify(strip_tags(title)) or "section"
+            count = 1
+            while address in taken:
+                count += 1
+                address = f"{base}-{count}"
+            taken.add(address)
+            attributes = f' id="{address}"{attributes}'
+        classes = attribute(attributes, "class")
+        names = f"{classes[1] or classes[2]} " if classes else ""
+        color = colors[len(ids)] if len(ids) < len(colors) else "a"
+        ids.append(address)
+        return f'<h{match[2]}{without_attribute(attributes, "class")} class="{names}sv-section {color}">'
+
+    return HEADING.sub(replace, html), ids
 
 
 def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_SIZES) -> str:

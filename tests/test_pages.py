@@ -218,6 +218,27 @@ def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):
     assert get(client, episode.url).count(page_url) == 1
 
 
+def test_the_mobile_of_a_post_leads_to_its_sections(client, episode):
+    text = "<p>Start</p><h3>What was hard</h3><p>A lot</p><h3>Comments</h3><p>Few</p>"
+    body = [{"type": "overview", "value": [{"type": "paragraph", "value": text}]}]
+    post = Post(title="A note", slug="a-note", owner=episode.owner, body=json.dumps(body))
+    episode.blog.add_child(instance=post)
+
+    html = get(client, post.url)
+    nav = one(r'<nav class="sv-post__mobile".*?</nav>', html)
+    links = re.findall(r'<a class="(\w)" href="#([^"]+)" aria-label="([^"]+)"', nav)
+    assert {(address, name) for _, address, name in links} == {
+        ("sv-text", "Beginning"),
+        ("what-was-hard", "1 What was hard"),
+        ("comments-2", "2 Comments"),
+    }
+    for color, address, _ in links:
+        if address != "sv-text":
+            assert f'<h2 id="{address}" class="sv-section {color}">' in html
+    ids = re.findall(r'\sid="([^"]+)"', html)
+    assert len(ids) == len(set(ids))
+
+
 def test_the_months_are_a_calendar(client, episode):
     for month in (5, 5, 5, 5, 8):
         day = datetime(2020, month, 4, tzinfo=UTC)

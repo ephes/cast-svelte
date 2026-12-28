@@ -22,6 +22,8 @@ function find(selector: string): HTMLElement | null {
 async function setUpPage(): Promise<void> {
   showAppearance();
   for (const button of document.querySelectorAll<HTMLElement>("[data-sv-copy]")) button.hidden = false;
+  const sections = find("[data-sv-sections]");
+  if (sections) void import("./sections").then(({ followSections }) => (stopSections = followSections(sections)));
   const hasAudio = find("[data-sv-player], [data-sv-play], [data-sv-chapters]");
   if (!hasAudio && !islands) return;
   const { mountIslands, openMoment } = await loadIslands();
@@ -36,6 +38,7 @@ function openTranscript(details: HTMLDetailsElement): void {
   void loadIslands().then((loaded) => loaded.openTranscript(target));
 }
 
+let stopSections: (() => void) | undefined;
 let removeSuggestions: (() => void) | undefined;
 let closeLightbox: (() => void) | undefined;
 
@@ -134,6 +137,8 @@ setUpNavigation({
   onPage: () => {
     islands?.unmountIslands();
     closeLightbox?.();
+    stopSections?.();
+    stopSections = undefined;
     removeSuggestions?.();
     removeSuggestions = undefined;
     void setUpPage();
