@@ -12,13 +12,15 @@
              data-width="{{ image.modal.width }}"
              data-height="{{ image.modal.height }}"
              {% if entry.caption %}data-caption="{{ entry.caption }}"{% endif %}>
+            {# Upright thumbnails are too narrow for sharp screens, those take the next larger picture. The sizes stay a #}
+            {# little below the real width: a wide thumbnail is then enough, and nobody loads the large picture twice. #}
             <picture>
-              <source class="cast-gallery-source" srcset="{{ image.thumbnail.srcset.avif }}" type="image/avif" sizes="{{ image.thumbnail.sizes }}">
+              <source class="cast-gallery-source" srcset="{{ image.thumbnail.srcset.avif }}{% if image.modal.srcset.avif %}, {{ image.modal.srcset.avif }}{% endif %}" type="image/avif" sizes="(min-width: 34rem) 11.25rem, 27vw">
               <img class="cast-gallery-thumbnail"
                    alt="{{ image.default_alt_text }}"
                    src="{{ image.thumbnail.src.jpeg }}"
-                   srcset="{{ image.thumbnail.srcset.jpeg }}"
-                   sizes="{{ image.thumbnail.sizes }}"
+                   srcset="{{ image.thumbnail.srcset.jpeg }}{% if image.modal.srcset.jpeg %}, {{ image.modal.srcset.jpeg }}{% endif %}"
+                   sizes="(min-width: 34rem) 11.25rem, 27vw"
                    width="{{ image.thumbnail.width }}"
                    height="{{ image.thumbnail.height }}"
                    loading="lazy">

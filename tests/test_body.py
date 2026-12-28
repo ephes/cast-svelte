@@ -1,3 +1,5 @@
+from django.template.loader import render_to_string
+
 from cast_svelte.body import load_images, mark_sections, prepare_body
 
 
@@ -9,6 +11,17 @@ def test_headings_continue_the_outline_without_gaps():
     html = '<h3 id="a">A</h3><h5>B</h5><h3>C</h3><h4 title="x > y">D</h4>'
     assert body(html) == '<h2 id="a">A</h2><h3>B</h3><h2>C</h2><h3 title="x > y">D</h3>'
     assert body("<h1>A</h1><h2>B</h2>", first_level=3) == "<h3>A</h3><h4>B</h4>"
+
+
+def test_a_gallery_offers_pictures_that_are_large_enough():
+    def pictures(name):
+        return {"srcset": {"avif": f"{name}.avif 1w", "jpeg": f"{name}.jpg 1w"}, "src": {"jpeg": f"{name}.jpg"}}
+
+    entry = {"image": {"thumbnail": pictures("small"), "modal": pictures("large")}}
+    html = render_to_string("cast/svelte/gallery.html", {"gallery_entries": [entry]})
+    assert 'srcset="small.avif 1w, large.avif 1w"' in html and 'srcset="small.jpg 1w, large.jpg 1w"' in html
+    del entry["image"]["modal"]
+    assert 'srcset="small.jpg 1w"' in render_to_string("cast/svelte/gallery.html", {"gallery_entries": [entry]})
 
 
 def test_only_a_visible_first_image_loads_at_once():

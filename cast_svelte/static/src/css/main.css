@@ -99,6 +99,11 @@
   --sv-margin: clamp(1.25rem, 5vw, 5rem);
   --sv-air: clamp(4rem, 8vw, 8rem);
   --sv-wire-width: 1.6px;
+  /* A wire cut to length, and one that comes out of the haze. */
+  --sv-line: linear-gradient(var(--sv-wire), var(--sv-wire));
+  --sv-haze: linear-gradient(to top, var(--sv-wire) 30%, transparent);
+  --sv-shadow: var(--sv-shadow-x) var(--sv-shadow-y) 0 var(--sv-shadow-color);
+  --sv-lift: calc(var(--sv-shadow-x) * 0.4) calc(var(--sv-shadow-y) * 0.4) 0 var(--sv-shadow-color);
 
   /* Sheet metal cut by hand, instead of pills and boxes. */
   --sv-cut: 1.4rem 0.4rem 1.1rem 0.5rem / 0.6rem 1.2rem 0.5rem 0.9rem;
@@ -263,9 +268,33 @@ a:hover {
   outline: 3px solid var(--sv-ink);
   outline-offset: 3px;
 }
-::selection {
+/* Now, chosen */
+::selection,
+.sv-button[aria-current="true"],
+.sv-suggestions [aria-selected="true"] a,
+.sv-suggestions a:hover,
+.sv-active a:not(.sv-active__all),
+.sv-options a[aria-current],
+.sv-pages [aria-current],
+.sv-line[aria-current],
+.sv-message {
   background: var(--sv-now);
   color: var(--sv-on-now);
+}
+/* What stands beside something else: dates, durations, captions. */
+.sv-caption,
+.sv-byline,
+figcaption,
+.cast-gallery-caption,
+.sv-player__times,
+.sv-chapters time,
+.episode-contributors__role,
+.sv-transcript__count,
+.sv-turn__head,
+.cast-newsletter-note,
+.sv-suggestions time {
+  color: var(--sv-muted);
+  font-size: var(--sv-size-small);
 }
 .sv-hidden {
   position: absolute;
@@ -441,8 +470,6 @@ path[id^="sv"] {
   stroke-width: var(--sv-wire-width);
 }
 .sv-caption {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   line-height: 1.35;
   text-wrap: balance;
 }
@@ -463,7 +490,7 @@ path[id^="sv"] {
   --drop: 1.5rem;
   display: block;
   padding: calc(var(--drop) + 0.35rem) 0.15rem 0.6rem;
-  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
+  background: var(--sv-line) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
 }
 .sv-header__title {
   --drop: 1.1rem;
@@ -594,7 +621,7 @@ path[id^="sv"] {
 .sv-cover {
   margin-top: -0.5rem;
   padding-top: 2rem;
-  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 50% 0 / var(--sv-wire-width) 2rem no-repeat;
+  background: var(--sv-line) 50% 0 / var(--sv-wire-width) 2rem no-repeat;
 }
 .sv-intro__body > .sv-cover {
   grid-area: 1 / 1 / 4 / 2;
@@ -617,7 +644,7 @@ path[id^="sv"] {
 .sv-page h1 {
   width: fit-content;
   padding-top: 2.6rem;
-  background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 2.4rem no-repeat;
+  background: var(--sv-haze) 50% 0 / var(--sv-wire-width) 2.4rem no-repeat;
 }
 .sv-archive .sv-mobile {
   width: min(100%, 26rem);
@@ -639,19 +666,23 @@ path[id^="sv"] {
 }
 
 @media (min-width: 60rem) {
-  .sv-intro--mobile {
+  .sv-intro--mobile,
+  .sv-post:has(> .sv-beam) {
     --half: clamp(13rem, 21.5vw, 20.5rem);
+    --gap: 1rem;
+    display: grid;
     grid-template-columns:
-      [t0] minmax(0, max-content) [tm] minmax(0, max-content) [t1] minmax(1rem, 1fr)
-      [m0] var(--half) [mm] var(--half) [m1];
+      [t0] minmax(0, max-content) [tm] minmax(0, max-content) [t1] minmax(0, 1fr) [t2]
+      var(--gap) [m0] var(--half) [mm] var(--half) [m1];
     grid-template-rows: clamp(4.5rem, 8vw, 7rem) auto 1fr;
     gap: 0;
   }
-  .sv-intro--mobile > .sv-beam {
+  :is(.sv-intro--mobile, .sv-post) > .sv-beam {
     display: block;
     grid-area: 1 / tm / 2 / mm;
   }
-  .sv-intro--mobile::before {
+  .sv-intro--mobile::before,
+  .sv-post:has(> .sv-beam)::before {
     content: "";
     grid-area: 1 / tm / 2 / mm;
     width: var(--sv-wire-width);
@@ -703,7 +734,7 @@ path[id^="sv"] {
   width: fit-content;
   margin-inline: auto;
   padding-top: 4.5rem;
-  background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 4.5rem no-repeat;
+  background: var(--sv-haze) 50% 0 / var(--sv-wire-width) 4.5rem no-repeat;
 }
 .sv-entry h2 {
   margin-top: 2rem;
@@ -714,8 +745,6 @@ path[id^="sv"] {
   gap: 0 1.5rem;
   margin-top: 0.6rem;
   overflow: clip;
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
 }
 /* The dot of the first item in a line lies outside and is cut off. */
 .sv-byline > * {
@@ -781,25 +810,8 @@ path[id^="sv"] {
     grid-area: 1 / tm / 2 / mm;
     margin-inline-start: 38%;
   }
-  /* The mobile stays in sight beside long texts: its wire gets longer while reading. */
   .sv-entry__mobile {
     grid-area: 2 / m0 / 6 / m1;
-    clip-path: inset(-1.5rem -8rem -8rem);
-  }
-  .sv-entry__mobile a {
-    position: sticky;
-    top: 4rem;
-    padding: 0;
-    background: none;
-  }
-  .sv-entry__mobile a::before {
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: calc(50% - var(--sv-wire-width) / 2);
-    width: var(--sv-wire-width);
-    height: 100vh;
-    background: var(--sv-wire);
   }
   .sv-entry h2 {
     grid-area: 2 / t0 / 3 / t1;
@@ -854,7 +866,7 @@ path[id^="sv"] {
   border: 0;
   border-radius: var(--sv-cut);
   background: var(--sv-sheet);
-  box-shadow: calc(var(--sv-shadow-x) * 0.4) calc(var(--sv-shadow-y) * 0.4) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-lift);
   color: var(--sv-ink);
   font-weight: 600;
   line-height: 1.2;
@@ -867,7 +879,6 @@ path[id^="sv"] {
 .comments-form [type="submit"]:hover {
   text-decoration: underline var(--sv-accent) 0.18em;
 }
-.sv-button--main,
 .sv-search .sv-button,
 .comments-form [name="post"],
 .sv-newsletter [type="submit"] {
@@ -875,16 +886,11 @@ path[id^="sv"] {
   background: var(--sv-accent);
   color: var(--sv-on-accent);
 }
-.sv-button--main:hover,
 .sv-search .sv-button:hover,
 .comments-form [name="post"]:hover,
 .sv-newsletter [type="submit"]:hover {
   background: var(--sv-accent-strong);
   text-decoration: none;
-}
-.sv-button[aria-current="true"] {
-  background: var(--sv-now);
-  color: var(--sv-on-now);
 }
 .sv-field,
 .comments-form :is(input:not([type="submit"], [type="hidden"]), textarea),
@@ -942,7 +948,7 @@ select.sv-field {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(calc(var(--sv-shadow-x) * 0.35) calc(var(--sv-shadow-y) * 0.35) 0 var(--sv-shadow-color));
+  filter: drop-shadow(var(--sv-lift));
 }
 .sv-play:hover {
   color: var(--sv-accent-strong);
@@ -1023,8 +1029,6 @@ select.sv-field {
   padding: 0.3rem 1.1rem;
   border-radius: var(--sv-cut);
   outline: 2px solid var(--sv-ink);
-  background: var(--sv-now);
-  color: var(--sv-on-now);
   font-weight: 600;
   text-decoration: none;
 }
@@ -1105,8 +1109,6 @@ details[open] > summary::before {
   padding-inline: 0.7rem;
   border-radius: var(--sv-cut);
   outline: 2px solid var(--sv-ink);
-  background: var(--sv-now);
-  color: var(--sv-on-now);
   text-decoration: none;
 }
 .sv-options a[aria-current] small {
@@ -1142,7 +1144,7 @@ details[open] > summary::before {
 .sv-calendar tbody td {
   --wire: 0.8rem;
   padding: 0 0 0.3rem;
-  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 0 var(--wire) / 100% var(--sv-wire-width) no-repeat;
+  background: var(--sv-line) 0 var(--wire) / 100% var(--sv-wire-width) no-repeat;
   vertical-align: top;
 }
 .sv-calendar td a {
@@ -1254,7 +1256,7 @@ details[open] > summary::before {
   .sv-intro--results .sv-archive {
     grid-area: 1 / 2 / 3 / 3;
     padding-top: 2.75rem;
-    background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 2.75rem no-repeat;
+    background: var(--sv-haze) 50% 0 / var(--sv-wire-width) 2.75rem no-repeat;
   }
 }
 
@@ -1278,7 +1280,7 @@ details[open] > summary::before {
 .sv-pages__step {
   --drop: 2.75rem;
   padding-top: var(--drop);
-  background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
+  background: var(--sv-haze) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
 }
 .sv-pages li:nth-child(even) {
   --drop: 3.75rem;
@@ -1298,9 +1300,7 @@ details[open] > summary::before {
 }
 .sv-pages [aria-current] {
   border-radius: 0 58% 52% 60%;
-  background: var(--sv-now);
-  box-shadow: calc(var(--sv-shadow-x) * 0.4) calc(var(--sv-shadow-y) * 0.4) 0 var(--sv-shadow-color);
-  color: var(--sv-on-now);
+  box-shadow: var(--sv-lift);
 }
 .sv-pages__step {
   --drop: 3.4rem;
@@ -1348,7 +1348,7 @@ details[open] > summary::before {
   height: 2.5rem;
   border-radius: 0 58% 52% 60%;
   background: var(--leaf);
-  box-shadow: calc(var(--sv-shadow-x) * 0.4) calc(var(--sv-shadow-y) * 0.4) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-lift);
   color: var(--on-leaf);
   font-size: 1.6rem;
   line-height: 1;
@@ -1364,7 +1364,7 @@ details[open] > summary::before {
   left: 0;
   width: var(--sv-wire-width);
   height: 3.25rem;
-  background: linear-gradient(to top, var(--sv-wire) 30%, transparent);
+  background: var(--sv-haze);
 }
 .sv-prose > :first-child,
 .sv-prose > :first-child > :first-child:not(.sv-section),
@@ -1480,7 +1480,7 @@ pre {
   overflow-x: auto;
   border-radius: var(--sv-cut);
   background: var(--sv-panel);
-  box-shadow: calc(var(--sv-shadow-x) * 0.6) calc(var(--sv-shadow-y) * 0.6) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-lift);
   color: #e6efe8;
 }
 .highlight {
@@ -1515,9 +1515,6 @@ pre {
 .highlight :is(.gd, .err) {
   color: #ff8f7a;
 }
-.highlight :is(.p, .w, .n) {
-  color: inherit;
-}
 
 /* Tables */
 .sv-prose table {
@@ -1550,8 +1547,8 @@ pre {
   display: block;
   padding-top: 1.75rem;
   background:
-    linear-gradient(var(--sv-wire), var(--sv-wire)) 14% 0 / var(--sv-wire-width) 1.75rem no-repeat,
-    linear-gradient(var(--sv-wire), var(--sv-wire)) 86% 0 / var(--sv-wire-width) 1.75rem no-repeat;
+    var(--sv-line) 14% 0 / var(--sv-wire-width) 1.75rem no-repeat,
+    var(--sv-line) 86% 0 / var(--sv-wire-width) 1.75rem no-repeat;
 }
 .sv-prose figure > a {
   display: block;
@@ -1564,15 +1561,13 @@ pre {
 .sv-prose :is(.cast-image, .cast-video, figure img) {
   display: block;
   width: 100%;
-  box-shadow: var(--sv-shadow-x) var(--sv-shadow-y) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-shadow);
 }
 .sv-prose :is(.block-image, .block-video, figure) {
   margin-block: 1.75rem 3rem;
 }
 figcaption,
 .cast-gallery-caption {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   line-height: 1.35;
 }
 .sv-prose figcaption {
@@ -1589,7 +1584,7 @@ figcaption,
   --drop: 1.4rem;
   margin: 0;
   padding: var(--drop) 0 1.4rem;
-  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
+  background: var(--sv-line) 50% 0 / var(--sv-wire-width) var(--drop) no-repeat;
 }
 .sv-prose .cast-gallery-item::before {
   content: none;
@@ -1608,7 +1603,7 @@ figcaption,
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  box-shadow: calc(var(--sv-shadow-x) * 0.6) calc(var(--sv-shadow-y) * 0.6) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-lift);
 }
 .cast-gallery-caption {
   margin-top: 1.1rem;
@@ -1638,7 +1633,7 @@ figcaption,
 }
 :is(.sv-post__mobile, .sv-player__mobile) > div {
   padding-top: 4rem;
-  background: linear-gradient(to top, var(--sv-wire) 30%, transparent) 50% 0 / var(--sv-wire-width) 4rem no-repeat;
+  background: var(--sv-haze) 50% 0 / var(--sv-wire-width) 4rem no-repeat;
 }
 .sv-post__mobile .sv-caption {
   margin-top: 2rem;
@@ -1653,28 +1648,12 @@ figcaption,
   margin-block: 3rem 4rem;
 }
 
-/* Wide: everything to read and to operate on the left, and on the right the mobile, which stays
-   in sight. Its wire gets longer while reading. */
+/* Wide: everything to read and to operate on the left, and on the right the mobile. */
 @media (min-width: 60rem) {
   .sv-post:has(> .sv-beam) {
     --half: clamp(12rem, 21vw, 19.5rem);
-    display: grid;
-    grid-template-columns:
-      [t0] minmax(0, max-content) [tm] minmax(0, max-content) [t1] minmax(0, 1fr) [t2]
-      clamp(2.5rem, 5.5vw, 5.5rem) [m0] var(--half) [mm] var(--half) [m1];
+    --gap: clamp(2.5rem, 5.5vw, 5.5rem);
     grid-template-rows: clamp(4rem, 7vw, 6.5rem) repeat(5, auto) 1fr;
-  }
-  .sv-post > .sv-beam {
-    display: block;
-    grid-area: 1 / tm / 2 / mm;
-  }
-  .sv-post:has(> .sv-beam)::before {
-    content: "";
-    grid-area: 1 / tm / 2 / mm;
-    width: var(--sv-wire-width);
-    height: calc(8% + 20rem);
-    margin: -20rem 0 0 62%;
-    background: var(--sv-wire);
   }
   .sv-beam ~ .sv-post__head {
     grid-area: 2 / t0 / 3 / t1;
@@ -1702,16 +1681,21 @@ figcaption,
   .sv-beam ~ .sv-player > .sv-player__mobile {
     grid-area: 2 / m0 / 8 / m1;
     margin: 0;
+  }
+  /* Beside a long text the mobile stays in sight: its wire gets longer while reading. */
+  .sv-entry__mobile,
+  .sv-post__mobile,
+  .sv-player__mobile {
     clip-path: inset(-1.5rem -8rem -8rem);
   }
-  .sv-beam ~ .sv-player > .sv-player__mobile > div,
-  .sv-beam ~ .sv-post__mobile > div {
+  .sv-entry__mobile > a,
+  :is(.sv-post__mobile, .sv-player__mobile) > div {
     position: sticky;
     top: 4rem;
     padding: 0;
     background: none;
   }
-  :is(.sv-player__mobile, .sv-post__mobile) > div::before {
+  :is(.sv-entry__mobile > a, .sv-post__mobile > div, .sv-player__mobile > div)::before {
     content: "";
     position: absolute;
     bottom: 100%;
@@ -1724,8 +1708,7 @@ figcaption,
 
 /* --- Plain page ---------------------------------------------------------- */
 
-/* Imprint, privacy, the newsletter's pages: one text, one leaf. The text may stand in an element
-   of its own. */
+/* Imprint, privacy, the newsletter's pages: one text, one leaf. */
 .sv-page {
   padding-block-end: 3rem;
 }
@@ -1795,7 +1778,7 @@ figcaption,
   margin: 0;
   background:
     linear-gradient(var(--sv-accent), var(--sv-accent)) 0 calc(var(--track) - 3px) / var(--sv-played, 0%) 6px no-repeat,
-    linear-gradient(var(--sv-wire), var(--sv-wire)) 0 calc(var(--track) - 1px) / 100% 2px no-repeat;
+    var(--sv-line) 0 calc(var(--track) - 1px) / 100% 2px no-repeat;
   cursor: pointer;
   appearance: none;
 }
@@ -1838,8 +1821,6 @@ figcaption,
 .sv-player__times {
   display: flex;
   justify-content: space-between;
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
@@ -1896,8 +1877,6 @@ figcaption,
   font: 560 1.25rem/1 var(--sv-title-font);
 }
 .sv-chapters time {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   font-variant-numeric: tabular-nums;
 }
 .sv-chapters a[aria-current] span {
@@ -1948,7 +1927,7 @@ figcaption,
 .episode-contributors__item {
   --drop: 1.4rem;
   padding-top: var(--drop);
-  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 2.25rem 0 / var(--sv-wire-width) var(--drop) no-repeat;
+  background: var(--sv-line) 2.25rem 0 / var(--sv-wire-width) var(--drop) no-repeat;
 }
 .episode-contributors__item:nth-child(3n + 2) {
   --drop: 3rem;
@@ -1967,7 +1946,7 @@ figcaption,
   margin-block-end: 0.9rem;
   border-radius: 46% 54% 58% 42% / 40% 52% 48% 60%;
   background: var(--sv-leaf-c);
-  box-shadow: calc(var(--sv-shadow-x) * 0.5) calc(var(--sv-shadow-y) * 0.5) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-lift);
 }
 .episode-contributors__avatar--placeholder {
   display: grid;
@@ -1975,10 +1954,6 @@ figcaption,
   background: var(--sv-accent);
   color: var(--sv-on-accent);
   font-size: 2.25rem;
-}
-.episode-contributors__role {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
 }
 
 /* --- Transcript ---------------------------------------------------------- */
@@ -1996,8 +1971,6 @@ figcaption,
 }
 .sv-transcript__count {
   min-height: 1.5em;
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
 }
 .sv-transcript__list {
   position: relative;
@@ -2019,8 +1992,6 @@ figcaption,
   flex-wrap: wrap;
   gap: 0 0.75rem;
   align-items: baseline;
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   font-variant-numeric: tabular-nums;
 }
 .sv-turn__head strong {
@@ -2039,8 +2010,6 @@ figcaption,
   padding-inline: 0.22em;
   margin-inline: -0.22em;
   border-radius: 0.3rem 0.7rem 0.4rem 0.6rem;
-  background: var(--sv-now);
-  color: var(--sv-on-now);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -2265,8 +2234,6 @@ figcaption,
   grid-column: 1 / -1;
 }
 .cast-newsletter-note {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
   line-height: 1.4;
 }
 @media (min-width: 60rem) {
@@ -2337,7 +2304,7 @@ figcaption,
   background: var(--sv-panel);
   box-shadow:
     0 0 0 1px rgb(238 243 234 / 0.18),
-    calc(var(--sv-shadow-x) * 0.5) calc(var(--sv-shadow-y) * 0.5) 0 var(--sv-shadow-color);
+    var(--sv-lift);
   color: #eef3ea;
 }
 .sv-bar :focus-visible {
@@ -2405,7 +2372,7 @@ figcaption,
   border-radius: var(--sv-cut);
   outline: 2px solid var(--sv-ink);
   background: light-dark(#f8fbf6, #0e241e);
-  box-shadow: var(--sv-shadow-x) var(--sv-shadow-y) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-shadow);
   list-style: none;
 }
 .sv-suggestions a {
@@ -2414,15 +2381,6 @@ figcaption,
   border-radius: var(--sv-cut);
   line-height: 1.25;
   text-decoration: none;
-}
-.sv-suggestions time {
-  color: var(--sv-muted);
-  font-size: var(--sv-size-small);
-}
-.sv-suggestions [aria-selected="true"] a,
-.sv-suggestions a:hover {
-  background: var(--sv-now);
-  color: var(--sv-on-now);
 }
 .sv-suggestions :is([aria-selected="true"], li:hover) time {
   color: inherit;
@@ -2433,8 +2391,6 @@ figcaption,
   padding: 0.8rem 1.25rem;
   border-radius: var(--sv-cut);
   outline: 2px solid var(--sv-ink);
-  background: var(--sv-now);
-  color: var(--sv-on-now);
 }
 .sv-lightbox {
   width: 100vw;
@@ -2462,7 +2418,7 @@ figcaption,
   min-height: 0;
   width: auto;
   object-fit: contain;
-  box-shadow: var(--sv-shadow-x) var(--sv-shadow-y) 0 var(--sv-shadow-color);
+  box-shadow: var(--sv-shadow);
 }
 .sv-lightbox figcaption {
   display: flex;
