@@ -11,8 +11,8 @@
     "file": "client-DnZsJpwM.js",
     "name": "client"
   },
-  "_swing.svelte-C1xPw9Kh.js": {
-    "file": "swing.svelte-C1xPw9Kh.js",
+  "_swing.svelte-BRdUODo9.js": {
+    "file": "swing.svelte-BRdUODo9.js",
     "name": "swing.svelte",
     "imports": [
       "_client-DnZsJpwM.js"
@@ -34,7 +34,7 @@
     "src": "fonts/truculenta-narrow.woff2"
   },
   "js/Transcript.svelte": {
-    "file": "Transcript-ugusiiAv.js",
+    "file": "Transcript-DYpIAy-i.js",
     "name": "Transcript",
     "src": "js/Transcript.svelte",
     "isDynamicEntry": true,
@@ -45,7 +45,7 @@
     ]
   },
   "js/islands.svelte.ts": {
-    "file": "islands.svelte-CkiTpzGd.js",
+    "file": "islands.svelte-LM9cqWRA.js",
     "name": "islands.svelte",
     "src": "js/islands.svelte.ts",
     "isDynamicEntry": true,
@@ -53,7 +53,7 @@
       "_client-DnZsJpwM.js",
       "_texts-DqS_iJwg.js",
       "_Icon-ooi2Gajc.js",
-      "_swing.svelte-C1xPw9Kh.js",
+      "_swing.svelte-BRdUODo9.js",
       "js/main.ts"
     ],
     "dynamicImports": [
@@ -72,7 +72,7 @@
     ]
   },
   "js/main.ts": {
-    "file": "main-CYJ2j52F.js",
+    "file": "main-DpQxbSCM.js",
     "name": "main",
     "src": "js/main.ts",
     "isEntry": true,
@@ -80,10 +80,10 @@
       "js/islands.svelte.ts",
       "js/suggestions.ts",
       "js/lightbox.ts",
-      "_swing.svelte-C1xPw9Kh.js"
+      "_swing.svelte-BRdUODo9.js"
     ],
     "css": [
-      "main-B3_NuUnD.css"
+      "main-bVqdEfBr.css"
     ],
     "assets": [
       "truculenta-narrow-Dcrc-6g1.woff2",

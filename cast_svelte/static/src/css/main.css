@@ -2175,7 +2175,7 @@ figcaption,
     --turn: -5deg;
     animation-duration: 3.6s;
   }
-  .sv-mobile.is-live .w {
+  .sv-m .w.is-live {
     animation: none;
   }
   .sv-play,

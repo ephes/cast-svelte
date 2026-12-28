@@ -27,10 +27,11 @@ function isCalm(): boolean {
 function armsOf(mobile: Element): Map<Element, Arm> {
   const known = mobiles.get(mobile);
   if (known) return known.arms;
-  // The mobile stops coming to rest by itself: an animation would win over the attributes.
-  mobile.classList.add("is-live");
   const arms = new Map<Element, Arm>();
   for (const group of mobile.querySelectorAll<SVGGElement>(".w")) {
+    // The arm stops coming to rest by itself: an animation would win over the attribute.
+    // The class is on the arm, because the shadow copies only what is inside the group.
+    group.classList.add("is-live");
     arms.set(group, { group, angle: new Spring(0, { stiffness: 0.03, damping: 0.16, precision: 0.01 }) });
   }
   const stop = $effect.root(() => {
