@@ -1897,11 +1897,22 @@ figcaption,
   color: var(--sv-on-now);
   font: 560 1.25rem/1 var(--sv-title-font);
 }
-/* One line, so that nothing below moves from chapter to chapter; the list has the whole title. */
+/* The lines are reserved, so that nothing below moves from chapter to chapter; the list has the whole title. */
 .sv-player__now span {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .sv-player__status,
+  .sv-player__now {
+    min-height: 3.75rem;
+  }
+  .sv-player__now span {
+    -webkit-line-clamp: 2;
+  }
 }
 .sv-player__mobile {
   --label: 25px;
