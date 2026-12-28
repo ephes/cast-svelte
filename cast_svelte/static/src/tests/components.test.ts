@@ -106,6 +106,31 @@ test("the controls continue where the listener stopped after the bar was closed"
   expect(document.querySelector(".sv-player__times span")!.textContent).toBe("2:10");
 });
 
+test("the whole page follows the finger on the slider, the audio only its end", () => {
+  document.body.innerHTML = `
+    <script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script><div data-sv-player="7"></div>
+    <ol data-sv-chapters="7"><li><a data-sv-seek="0">Hello</a></li><li><a data-sv-seek="120">Middle</a></li></ol>`;
+  mountIslands();
+  playFrom("7", 10);
+  flushSync();
+  const slider = document.querySelector<HTMLInputElement>("[data-sv-player] input")!;
+  const shown = () => [document.querySelector(".sv-player__times span")!.textContent, document.querySelector("[aria-current]")!.textContent];
+  slider.value = "125";
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
+  flushSync();
+  expect(shown()).toEqual(["2:05", "Middle"]);
+  expect(player.time).toBe(10);
+  slider.dispatchEvent(new Event("pointercancel", { bubbles: true }));
+  flushSync();
+  expect(shown()).toEqual(["0:10", "Hello"]);
+  slider.value = "125";
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
+  slider.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  flushSync();
+  expect(player.time).toBe(125);
+  expect(player.dragged).toBeUndefined();
+});
+
 test("dragging the position back to where it was lets it follow the audio again", () => {
   document.body.innerHTML = `<script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script><div data-sv-player="7"></div>`;
   mountIslands();

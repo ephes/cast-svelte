@@ -75,6 +75,8 @@ class Player {
   buffered = $state(0);
   rate = $state(1);
   muted = $state(false);
+  /** Where the finger is on the slider of an episode. The audio jumps there at the end of the drag. */
+  dragged = $state.raw<{ audioId: number; time: number }>();
 
   #audio: HTMLAudioElement | undefined;
   /** Where playback begins once the browser knows the file. */
@@ -90,6 +92,12 @@ class Player {
 
   isCurrent(episode: Episode): boolean {
     return this.episode?.audioId === episode.audioId;
+  }
+
+  /** The moment that the page shows: below the finger during a drag, else where playback is. */
+  shownTime(episode: Episode): number | undefined {
+    if (this.dragged?.audioId === episode.audioId) return this.dragged.time;
+    return this.isCurrent(episode) ? this.time : undefined;
   }
 
   toggle(episode: Episode): void {

@@ -34,15 +34,16 @@
   const words = $derived(query.trim().toLowerCase());
   const found = $derived(words ? cues.filter((cue) => cue.text.toLowerCase().includes(words)) : cues);
   const turns = $derived(turnsOf(found, !!words));
-  const now = $derived(player.isCurrent(episode) ? cues.findLast((cue) => cue.start <= player.time) : undefined);
+  const time = $derived(player.shownTime(episode));
+  const now = $derived(time === undefined ? undefined : cues.findLast((cue) => cue.start <= time));
 
   // Scroll only the list, never the page.
   $effect(() => {
-    if (!now || !follow || !player.playing || words || !list) return;
+    if (!now || !follow || !(player.playing || player.dragged) || words || !list) return;
     const line = list.querySelector<HTMLElement>("[aria-current]");
     if (!line) return;
     const top = line.offsetTop - list.offsetTop - list.clientHeight / 3;
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const smooth = !player.dragged && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
   });
 </script>

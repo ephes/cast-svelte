@@ -254,7 +254,7 @@ def svelte_duration(seconds: Any) -> str:
 @register.filter
 def svelte_iso_duration(seconds: Any) -> str:
     """``3725`` as ``PT3725S``, for the ``datetime`` attribute."""
-    return f"PT{int(seconds)}S" if seconds else ""
+    return "" if seconds in (None, "") else f"PT{int(seconds)}S"
 
 
 @register.filter

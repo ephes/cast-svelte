@@ -7,9 +7,10 @@
  */
 import { Spring } from "svelte/motion";
 
-/** Degrees an arm leans towards a leaf, and how much more each arm below it does. */
-const LEAN = 2;
-const LEAN_PER_LEVEL = 0.8;
+/** Degrees that a leaf leans, shared by the arms above it: the lower ones are lighter and take more. */
+const LEAN = 15;
+const MORE_PER_LEVEL = 0.4;
+const MOST_PER_ARM = 7;
 
 interface Arm {
   group: SVGGElement;
@@ -66,8 +67,11 @@ function update(mobile: Element): void {
     if (!leaf || leaf.closest(".sv-mobile") !== mobile) continue;
     const above: SVGGElement[] = [];
     for (let arm = leaf.closest<SVGGElement>(".w"); arm; arm = arm.parentElement?.closest<SVGGElement>(".w") ?? null) above.unshift(arm);
+    const shares = above.map((_, level) => 1 + level * MORE_PER_LEVEL);
+    const whole = shares.reduce((sum, share) => sum + share, 0);
     above.forEach((arm, level) => {
-      angles.set(arm, (angles.get(arm) ?? 0) + sideOf(leaf, arm) * (LEAN + level * LEAN_PER_LEVEL));
+      const lean = Math.min(MOST_PER_ARM, (LEAN * shares[level]!) / whole);
+      angles.set(arm, (angles.get(arm) ?? 0) + sideOf(leaf, arm) * lean);
     });
   }
   for (const [group, { angle }] of arms) angle.target = angles.get(group) ?? 0;

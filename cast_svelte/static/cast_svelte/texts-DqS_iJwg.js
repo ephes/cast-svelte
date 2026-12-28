@@ -1,1 +1,0 @@
-import{T as e}from"./client-DnZsJpwM.js";e(),typeof window<`u`&&((globalThis.__svelte??={}).v??=new Set).add(`5`);var t;function n(e,n={}){return((t??=function(){try{return JSON.parse(document.getElementById(`sv-texts`)?.textContent||`{}`)}catch{return{}}}())[e]??e).replace(/%\((\w+)\)s/g,(e,t)=>t in n?String(n[t]):e)}export{n as t};

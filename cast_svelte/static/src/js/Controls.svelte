@@ -15,7 +15,7 @@
   $effect.pre(() => {
     if (!current) start = savedPosition(episode.audioId);
   });
-  const time = $derived(current ? player.time : start);
+  const time = $derived(player.shownTime(episode) ?? start);
   const duration = $derived((current && player.duration) || episode.duration || 0);
 
   function seek(position: number) {
@@ -41,7 +41,7 @@
   <Icon name={active ? "pause" : "play"} />
 </button>
 <div class="sv-player__track">
-  <Slider {time} {duration} buffered={current ? player.buffered : 0} label={t("Position in the episode")} onseek={seek} />
+  <Slider {episode} {time} {duration} buffered={current ? player.buffered : 0} label={t("Position in the episode")} onseek={seek} />
   <p class="sv-player__times">
     <span>{formatTime(time)}</span>
     <span>{formatTime(duration)}</span>

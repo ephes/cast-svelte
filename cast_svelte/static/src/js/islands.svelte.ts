@@ -41,7 +41,8 @@ function markChapters(): void {
     const startOf = (link: Element) => Number(link.getAttribute("data-sv-seek"));
     const links = [...group.querySelectorAll("[data-sv-seek]")].sort((a, b) => startOf(a) - startOf(b));
     const starts = links.map((link) => ({ start: startOf(link), title: "" }));
-    const current = $derived(player.isCurrent(episode) ? chapterAt(starts, player.time) : -1);
+    const time = $derived(player.shownTime(episode));
+    const current = $derived(time === undefined ? -1 : chapterAt(starts, time));
     $effect(() => {
       const link = links[current];
       if (!link) return;

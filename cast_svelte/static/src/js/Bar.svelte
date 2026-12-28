@@ -9,7 +9,8 @@
 
   const episode = $derived(player.episode && !isInView(player.episode.audioId) ? player.episode : null);
   const active = $derived(player.playing || player.loading);
-  const chapter = $derived(episode?.chapters[chapterAt(episode.chapters, player.time)]?.title);
+  const time = $derived(episode ? (player.shownTime(episode) ?? 0) : 0);
+  const chapter = $derived(episode?.chapters[chapterAt(episode.chapters, time)]?.title);
 
   $effect(() => {
     document.documentElement.classList.toggle("sv-has-bar", !!episode);
@@ -29,9 +30,10 @@
       {/if}
       <span class="sv-bar__chapter">{player.failed ? t("The audio could not be loaded") : (chapter ?? episode.show)}</span>
     </div>
-    <span class="sv-bar__time">{formatTime(player.time)} / {formatTime(player.duration)}</span>
+    <span class="sv-bar__time">{formatTime(time)} / {formatTime(player.duration)}</span>
     <Slider
-      time={player.time}
+      {episode}
+      {time}
       duration={player.duration}
       buffered={player.buffered}
       label={t("Position in the episode")}

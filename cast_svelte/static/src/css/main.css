@@ -414,7 +414,7 @@ path[id^="sv"] {
 .sv-m a {
   text-decoration: none;
 }
-.sv-m a:focus-visible {
+.sv-m a:focus {
   outline: none;
 }
 .sv-m a:hover use,
@@ -1067,7 +1067,7 @@ details[open] > summary::before {
 .sv-filters__groups {
   display: grid;
   gap: 2.25rem clamp(2rem, 6vw, 6rem);
-  padding-block: 2.5rem 1rem;
+  padding-block: 2.5rem 3rem;
 }
 @media (min-width: 72rem) {
   .sv-filters__groups {
@@ -1711,6 +1711,9 @@ figcaption,
 /* Imprint, privacy, the newsletter's pages: one text, one leaf. */
 .sv-page {
   padding-block-end: 3rem;
+}
+.sv-page:not(:has(h1)) {
+  padding-block-start: clamp(1.5rem, 4vw, 3.5rem);
 }
 .sv-page h1 {
   margin-bottom: 1.5rem;
@@ -2543,18 +2546,59 @@ figcaption,
 
 /* --- Print --------------------------------------------------------------- */
 
+/* Paper is white and has no lamp. Only the mobile keeps its shadow. */
 @media print {
-  body {
-    background: #fff;
-    color: #000;
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    print-color-adjust: exact;
+    --sv-wall: #fff;
+    --sv-glow: #fff;
+    --sv-sheet: #dfe8e2;
+    --sv-leaf-c: #dfe8e2;
+    --sv-shadow-color: transparent;
+    --sv-shadow-strength: 0.15;
+    --sv-shadow-x: 15px;
+    --sv-shadow-y: 22px;
   }
   .sv-header,
   .sv-footer,
   .sv-finder,
   .sv-pages,
   .sv-bar,
+  .sv-play,
   .sv-player__controls,
+  .sv-transcript__tools,
+  .comment-reply-link,
   .comments-form {
     display: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  .sv-section::before {
+    break-after: avoid;
+  }
+  figure,
+  tr,
+  .highlight,
+  .comment-item {
+    break-inside: avoid;
+  }
+  .sv-transcript__list {
+    max-height: none;
+    overflow: visible;
+    mask-image: none;
+  }
+  .highlight,
+  .sv-prose pre {
+    color-scheme: light;
+    background: #eff4f0;
+    color: var(--sv-ink);
+    white-space: pre-wrap;
+  }
+  .highlight [class] {
+    color: inherit;
   }
 }
