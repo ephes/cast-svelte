@@ -42,7 +42,8 @@
     if (!now || !follow || !(player.playing || player.dragged) || words || !list) return;
     const line = list.querySelector<HTMLElement>("[aria-current]");
     if (!line) return;
-    const top = line.offsetTop - list.offsetTop - list.clientHeight / 3;
+    // The list is positioned, so the offset of a line counts from its top.
+    const top = line.offsetTop - list.clientHeight / 3;
     const smooth = !player.dragged && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
   });

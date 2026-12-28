@@ -62,6 +62,23 @@ test("searches the transcript and plays from a line", async () => {
   await unmount(transcript);
 });
 
+test("the transcript scrolls to the line that plays", async () => {
+  const cues = ["Hello there", "Fractions are fun"].map((text, index) => ({ start: index * 9, end: 9, speaker: "Ada", text }));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ cues })));
+  document.body.innerHTML = "";
+  const transcript = mount(Transcript, { target: document.body, props: { episode, page: "" } });
+  await vi.waitFor(() => expect(document.querySelectorAll(".sv-line")).toHaveLength(2));
+  const list = document.querySelector<HTMLElement>(".sv-transcript__list")!;
+  const line = document.querySelectorAll<HTMLElement>(".sv-line")[1]!;
+  // The list lies far down the page, the line far down the list.
+  Object.defineProperties(list, { offsetTop: { value: 1500 }, clientHeight: { value: 600 }, scrollTo: { value: vi.fn() } });
+  Object.defineProperty(line, "offsetTop", { value: 2000 });
+  line.click();
+  flushSync();
+  expect(list.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 1800 }));
+  await unmount(transcript);
+});
+
 test("shows the pictures of a gallery and gives the focus back", async () => {
   const link = (name: string) => `<li><a class="cast-gallery-link" href="/${name}.jpg" data-caption="${name}"><img alt="${name}"></a></li>`;
   document.body.innerHTML = `<div class="cast-gallery"><ul>${link("one")}${link("two")}</ul></div>`;

@@ -42,7 +42,7 @@
     "src": "fonts/truculenta-narrow.woff2"
   },
   "js/Transcript.svelte": {
-    "file": "Transcript-DH76Wl_v.js",
+    "file": "Transcript-mikm4EHP.js",
     "name": "Transcript",
     "src": "js/Transcript.svelte",
     "isDynamicEntry": true,
@@ -77,7 +77,7 @@
     ]
   },
   "js/main.ts": {
-    "file": "main-BKGj3Jny.js",
+    "file": "main-Cj5S4aYy.js",
     "name": "main",
     "src": "js/main.ts",
     "isEntry": true,
