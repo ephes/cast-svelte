@@ -58,7 +58,7 @@ SHAPES = (
 # width, the long arm hangs lower, and two threads lead to the lower edge.
 BEAM = "M0 100V60Q50-24 100 27.5V100"
 
-# a ink, b vermilion, c white, d yellow, e deep green. Heavy colors prevail.
+# a ink, b vermilion, c white, d blue, e deep green. Heavy colors prevail.
 COLOR_ORDER = "abacadbeacbd"
 
 # Measures relative to the square root of the whole leaf area.

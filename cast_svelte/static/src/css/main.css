@@ -4,11 +4,13 @@
  * Rules of the design:
  *   1. What hangs is an object: it has a wire and casts a shadow. Text stands on the wall itself.
  *   2. No cards, frames or dividing lines; distance and wires say what belongs together.
- *   3. Vermilion can be operated. Yellow with an outline means "now" or "selected".
+ *   3. Main buttons, play and the lines under links are vermilion. Yellow with an outline means
+ *      "now" or "selected", a hollow leaf has the focus.
  *   4. Day and evening are the same room: at night the lamp stands lower left, shadows rise.
  *
- * Contents: fonts, values, base, mobiles, header, overview, entries, controls, finder,
- * prose, detail page, player, transcript, comments, subscribe, footer, bar, dialogs, motion, print.
+ * Contents: fonts, values, base, mobiles, header, overview, entries, controls, finder and pages,
+ * prose, detail page, plain page, player, contributors, transcript, comments, subscribe, footer,
+ * bar, suggestions, messages and pictures, motion, print.
  */
 
 /* --- Fonts --------------------------------------------------------------- */
@@ -68,12 +70,12 @@
   --sv-leaf-a: light-dark(#161a19, #9ccbb9);
   --sv-leaf-b: var(--sv-accent);
   --sv-leaf-c: light-dark(#f8fbf6, #f4f7ef);
-  --sv-leaf-d: var(--sv-now);
+  --sv-leaf-d: light-dark(#2d6391, #82b4dc);
   --sv-leaf-e: light-dark(#24604f, #5db398);
   --sv-on-a: light-dark(#f8fbf6, #141a18);
   --sv-on-b: var(--sv-on-accent);
   --sv-on-c: #141a18;
-  --sv-on-d: #141a18;
+  --sv-on-d: light-dark(#f8fbf6, #141a18);
   --sv-on-e: light-dark(#f8fbf6, #141a18);
 
   /* By day the light falls from the upper left, in the evening from a lamp at the lower left. */
@@ -268,6 +270,9 @@ a:hover {
   outline: 3px solid var(--sv-ink);
   outline-offset: 3px;
 }
+:where(:focus-visible) {
+  border-radius: 0.3rem 0.7rem 0.4rem 0.6rem;
+}
 /* Now, chosen */
 ::selection,
 .sv-button[aria-current="true"],
@@ -363,6 +368,7 @@ path[id^="sv"] {
   --on-e: none;
   --beside: none;
   --wire: #000;
+  --links: hidden;
   opacity: var(--sv-shadow-strength);
   transform: translate(var(--sv-shadow-x), var(--sv-shadow-y));
   pointer-events: none;
@@ -411,30 +417,42 @@ path[id^="sv"] {
 .sv-m text.o {
   fill: var(--beside);
 }
+/* A link that is not visible itself cannot be reached with the keyboard. So the copies in the
+   shadow are no second set of stops. */
 .sv-m a {
   text-decoration: none;
+  visibility: var(--links, visible);
 }
-.sv-m a:focus {
-  outline: none;
+.sv-m a > * {
+  visibility: visible;
 }
 .sv-m a:hover use,
-.sv-m a:focus-visible use,
 .sv-m a[aria-current] use,
 .sv-m .z use {
   stroke: var(--wire);
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
 }
+.sv-mobile > .sv-m :is(.z, a[aria-current]) {
+  fill: var(--sv-now);
+}
+.sv-mobile > .sv-m :is(.z, a[aria-current]) text:not(.o) {
+  fill: var(--sv-on-now);
+}
+.sv-m a:focus {
+  outline: none;
+}
+/* Focus: the leaf becomes hollow. That shows on every color. */
+.sv-m a:focus-visible {
+  fill: var(--sv-wall);
+}
 .sv-m a:focus-visible use {
+  stroke: var(--wire);
   stroke-width: 6px;
+  vector-effect: non-scaling-stroke;
 }
-.sv-m .z,
-.sv-m a[aria-current] {
-  fill: var(--d);
-}
-.sv-m .z text:not(.o),
-.sv-m a[aria-current] text:not(.o) {
-  fill: var(--on-d);
+.sv-m a:focus-visible text:not(.o) {
+  fill: var(--beside);
 }
 
 /* The same leaves in lists, in the calendar and at headings. */
@@ -571,6 +589,7 @@ path[id^="sv"] {
 .sv-appearance input:focus-visible + span {
   outline: 3px solid var(--sv-ink);
   outline-offset: 3px;
+  border-radius: 0.3rem 0.6rem 0.35rem 0.5rem;
 }
 
 /* --- Overview ------------------------------------------------------------ */
@@ -1980,9 +1999,14 @@ figcaption,
   max-height: min(70vh, 36rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem 1rem 1.5rem 0;
+  margin-inline-start: -0.75rem;
+  padding: 1rem 1rem 1.5rem 0.75rem;
   scrollbar-color: var(--sv-ink) transparent;
   mask-image: linear-gradient(transparent, #000 1.25rem calc(100% - 2.5rem), transparent);
+}
+.sv-transcript__list:focus-visible {
+  outline-offset: -3px;
+  mask-image: none;
 }
 .sv-turn {
   max-width: calc(var(--sv-measure) + 10rem);
@@ -2309,6 +2333,13 @@ figcaption,
     0 0 0 1px rgb(238 243 234 / 0.18),
     var(--sv-lift);
   color: #eef3ea;
+}
+@media (max-width: 40rem) {
+  .sv-bar {
+    inset: auto 0 0;
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+    border-radius: 1.6rem 0.7rem 0 0 / 1rem 1.5rem 0 0;
+  }
 }
 .sv-bar :focus-visible {
   outline-color: #eef3ea;

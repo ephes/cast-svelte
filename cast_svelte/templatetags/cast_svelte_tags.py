@@ -424,7 +424,7 @@ def svelte_chapter_mobile(context: Context, payload: dict[str, Any]) -> SafeStri
     ]
     element_id = f"sv-chapters-{payload['audioId']}"
     return mark_safe(
-        mobile(leaves, 620, element_id=element_id, large=True, centered=True, font_size=19, limit=MAX_LEAVES)
+        mobile(leaves, 620, element_id=element_id, large=True, centered=True, font_size=24, limit=MAX_LEAVES)
     )
 
 

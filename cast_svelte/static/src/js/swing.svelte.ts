@@ -8,7 +8,7 @@
 import { Spring } from "svelte/motion";
 
 /** Degrees that a leaf leans, shared by the arms above it: the lower ones are lighter and take more. */
-const LEAN = 15;
+const LEAN = 13;
 const MORE_PER_LEVEL = 0.4;
 const MOST_PER_ARM = 7;
 
