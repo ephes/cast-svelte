@@ -1,6 +1,8 @@
 """The filters of a blog as lists of links, from django-cast's filterset."""
 
+import math
 import re
+from datetime import date
 from typing import Any
 
 from cast.filters import parse_date_facets
@@ -87,7 +89,9 @@ def month_facet(filterset: Any, params: QueryDict) -> list[dict[str, Any]]:
     name = "date_facets"
     selected = params.get(name, "")
     years: dict[int, dict[str, Any]] = {}
-    for slug, _, count in sorted(counted_choices(filterset, name), reverse=True):
+    choices = sorted(counted_choices(filterset, name), reverse=True)
+    most = max((count for _, _, count in choices), default=1)
+    for slug, _, count in choices:
         month = parse_date_facets(slug)
         year = years.setdefault(
             month.year,
@@ -107,7 +111,10 @@ def month_facet(filterset: Any, params: QueryDict) -> list[dict[str, Any]]:
             {
                 "name": date_format(month, "F"),
                 "short_name": date_format(month, "M"),
+                "number": month.month,
                 "count": count,
+                # The leaf in the calendar: its area grows with the number of posts.
+                "size": max(1, math.ceil(5 * math.sqrt(count / most))),
                 "selected": slug == selected,
                 "url": facet_url(params, name, "" if slug == selected else slug),
             }
@@ -115,15 +122,24 @@ def month_facet(filterset: Any, params: QueryDict) -> list[dict[str, Any]]:
     return list(years.values())
 
 
+def month_names() -> list[dict[str, str]]:
+    """The head of the calendar: January to December."""
+    days = [date(2024, month, 1) for month in range(1, 13)]
+    return [{"name": date_format(day, "F"), "short_name": date_format(day, "M")} for day in days]
+
+
 def filter_options(filterset: Any, params: QueryDict) -> dict[str, Any]:
     order = params.get("o", "")
     fields = filterset.form.fields
+    years = month_facet(filterset, params)
     return {
+        # django-cast counts each month of the filtered list, so together they are all its posts.
+        "count": sum(year["count"] for year in years) if "date_facets" in fields else None,
         # What a new search keeps.
         "kept": [(name, value) for name, value in params.items() if name not in {"search", "page"}],
         "categories": slug_facet(filterset, params, "category_facets"),
         "tags": slug_facet(filterset, params, "tag_facets"),
-        "years": month_facet(filterset, params),
+        "years": years,
         "order": [
             {"id": "newest", "selected": order != "visible_date", "url": facet_url(params, "o", "")},
             {"id": "oldest", "selected": order == "visible_date", "url": facet_url(params, "o", "visible_date")},

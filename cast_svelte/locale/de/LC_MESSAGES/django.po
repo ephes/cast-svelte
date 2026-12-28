@@ -129,14 +129,20 @@ msgid "Search and filters"
 msgstr "Suche und Filter"
 
 #: templates/cast/svelte/_filters.html
+#, python-format
 msgctxt "cast-svelte"
-msgid "Search posts"
-msgstr "Beiträge durchsuchen"
+msgid "%(number)s episode"
+msgid_plural "%(number)s episodes"
+msgstr[0] "%(number)s Folge"
+msgstr[1] "%(number)s Folgen"
 
 #: templates/cast/svelte/_filters.html
+#, python-format
 msgctxt "cast-svelte"
-msgid "Search"
-msgstr "Suchen"
+msgid "%(number)s post"
+msgid_plural "%(number)s posts"
+msgstr[0] "%(number)s Beitrag"
+msgstr[1] "%(number)s Beiträge"
 
 #: templates/cast/svelte/_filters.html
 msgctxt "cast-svelte"
@@ -147,6 +153,16 @@ msgstr "Entfernen:"
 msgctxt "cast-svelte"
 msgid "Show everything"
 msgstr "Alles zeigen"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Search posts"
+msgstr "Beiträge durchsuchen"
+
+#: templates/cast/svelte/_filters.html
+msgctxt "cast-svelte"
+msgid "Search"
+msgstr "Suchen"
 
 #: templates/cast/svelte/_filters.html
 msgctxt "cast-svelte"

@@ -18,7 +18,7 @@
 
 {% block main %}
   {% svelte_filters as filters %}
-  <header class="sv-intro{% if filters.years %} sv-intro--mobile{% endif %}{% if page.title|length > 16 %} sv-intro--long{% endif %}">
+  <header class="sv-intro{% if filters.years %} sv-intro--mobile{% endif %}{% if page.title|length > 16 %} sv-intro--long{% elif page.title|length < 9 %} sv-intro--short{% endif %}{% if filters.active %} sv-intro--results{% endif %}">
     {% if filters.years %}<svg class="sv-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><use href="#sv-beam"/></svg>{% endif %}
     <h1>{{ page.title }}</h1>
     {% if filters.years %}
@@ -36,7 +36,7 @@
     {% endif %}
     <div class="sv-intro__body">
       {% svelte_cover blog as cover %}
-      {% if cover %}<p class="sv-cover"><img src="{{ cover.url }}" alt="{{ cover.alt }}" width="{{ cover.width }}" height="{{ cover.height }}"></p>{% endif %}
+      {% if cover and subscribe.is_podcast %}<p class="sv-cover"><img src="{{ cover.url }}" alt="{{ cover.alt }}" width="{{ cover.width }}" height="{{ cover.height }}"></p>{% endif %}
       {% if page.subtitle %}<p class="sv-intro__subtitle">{{ page.subtitle }}</p>{% endif %}
       {% if page.description %}<div class="sv-intro__text">{{ page.description|richtext }}</div>{% endif %}
       {% if subscribe.platforms %}

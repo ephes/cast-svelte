@@ -14,7 +14,7 @@ from django.utils.safestring import SafeString, mark_safe
 from wagtail.images.models import SourceImageIOError
 
 from cast_svelte.body import prepare_body
-from cast_svelte.facets import filter_options
+from cast_svelte.facets import filter_options, month_names
 from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, text_parts
 from cast_svelte.subscribe import subscribe_options
@@ -411,6 +411,17 @@ def svelte_chapters(payload: dict[str, Any]) -> list[dict[str, Any]]:
         {**chapter, "color": color_of.get(number, "c"), "seek": seek_value(chapter["start"])}
         for number, chapter in enumerate(chapters, 1)
     ]
+
+
+@register.simple_tag
+def svelte_calendar(years: list[dict[str, Any]]) -> dict[str, Any]:
+    """Years below each other, months side by side, in the colors of the years in the archive mobile."""
+    colors = leaf_colors([Leaf(year["count"]) for year in reversed(years)], limit=0)[::-1]
+    rows = []
+    for year, color in zip(years, colors, strict=True):
+        months = {month["number"]: month for month in year["months"]}
+        rows.append({**year, "color": color, "months": [months.get(number) for number in range(1, 13)]})
+    return {"names": month_names(), "years": rows}
 
 
 @register.simple_tag

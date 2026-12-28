@@ -218,6 +218,24 @@ def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):
     assert get(client, episode.url).count(page_url) == 1
 
 
+def test_the_months_are_a_calendar(client, episode):
+    for month in (5, 5, 5, 5, 8):
+        day = datetime(2020, month, 4, tzinfo=UTC)
+        slug = f"note-{Post.objects.count()}"
+        episode.blog.add_child(instance=Post(title="Note", slug=slug, owner=episode.owner, visible_date=day))
+
+    html = get(client, episode.blog.url, date_after="2020-01-01", date_before="2020-12-31")
+    table = one(r'<table class="sv-calendar">.*?</table>', html)
+    assert table.count("<abbr") == 12
+    row = one(r'<tr class="\w">.*?</tr>', table)
+    cells = re.findall(r"<td>(.*?)</td>", row)
+    assert [number for number, cell in enumerate(cells, 1) if cell] == [5, 8]
+    assert 'class="s5"' in cells[4] and 'aria-label="May 2020: 4"' in cells[4]
+    assert 'class="s3"' in cells[7]
+    assert '<span class="sv-active__count">5 episodes</span>' in html
+    assert "sv-intro--results" in html
+
+
 def test_the_archive_mobile_leads_to_a_year_and_then_to_its_months(client, episode):
     older = Post(title="Old note", slug="old", owner=episode.owner, visible_date=datetime(2020, 5, 4, tzinfo=UTC))
     episode.blog.add_child(instance=older)

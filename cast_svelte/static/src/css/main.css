@@ -153,6 +153,7 @@ body {
   background: var(--sv-wall) radial-gradient(75rem 50rem at 12% -6rem, var(--sv-glow), transparent) no-repeat;
   color: var(--sv-ink);
   font: 400 var(--sv-size-text) / 1.52 var(--sv-text-font);
+  overflow-wrap: break-word;
 }
 .sv-main {
   flex: 1;
@@ -175,7 +176,6 @@ h6 {
   font-weight: 560;
   line-height: 1.04;
   text-wrap: balance;
-  overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 12 5 5;
 }
@@ -408,6 +408,28 @@ path[id^="sv"] {
   fill: var(--on-d);
 }
 
+/* The same leaves in lists, in the calendar and at headings. */
+.a {
+  --leaf: var(--sv-leaf-a);
+  --on-leaf: var(--sv-on-a);
+}
+.b {
+  --leaf: var(--sv-leaf-b);
+  --on-leaf: var(--sv-on-b);
+}
+.c {
+  --leaf: var(--sv-leaf-c);
+  --on-leaf: var(--sv-on-c);
+}
+.d {
+  --leaf: var(--sv-leaf-d);
+  --on-leaf: var(--sv-on-d);
+}
+.e {
+  --leaf: var(--sv-leaf-e);
+  --on-leaf: var(--sv-on-e);
+}
+
 /* The beam between a title and its mobile. Its box ends where both begin. */
 .sv-beam {
   display: none;
@@ -530,6 +552,12 @@ path[id^="sv"] {
 .sv-intro--long h1 {
   font-size: calc(var(--sv-size-hero) * 0.62);
   line-height: 1;
+}
+/* Short titles, up to eight characters */
+.sv-intro--short h1 {
+  margin-bottom: 1.25rem;
+  font-size: calc(var(--sv-size-hero) * 1.65);
+  line-height: 0.9;
 }
 .sv-intro__body {
   max-width: 40rem;
@@ -1019,9 +1047,13 @@ details[open] > summary::before {
 }
 .sv-filters__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 33rem), 1fr));
-  gap: 2.25rem clamp(2rem, 5vw, 5rem);
-  padding-block: 1.5rem 1rem;
+  gap: 2.25rem clamp(2rem, 6vw, 6rem);
+  padding-block: 2.5rem 1rem;
+}
+@media (min-width: 72rem) {
+  .sv-filters__groups {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+  }
 }
 /* The panel opens below the search field and not only beside it. */
 @media (min-width: 60rem) {
@@ -1065,70 +1097,94 @@ details[open] > summary::before {
 .sv-options a[aria-current] small {
   color: inherit;
 }
-/* Years by months: a leaf for each month, the larger, the more posts. */
+/* The calendar: each year is a wire, each month with posts a leaf on it, the larger, the more. */
 .sv-calendar {
+  width: min(100%, 34rem);
+  table-layout: fixed;
   border-spacing: 0;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 .sv-calendar th {
-  padding: 0;
+  padding: 0 0 0.35rem;
+  color: var(--sv-muted);
   font: 560 1.0625rem/1 var(--sv-title-font);
 }
-.sv-calendar thead th {
-  padding-bottom: 0.4rem;
-  color: var(--sv-muted);
+.sv-calendar tr > :first-child {
+  width: 2.6rem;
+  background: none;
+  text-align: start;
+  vertical-align: top;
 }
-.sv-calendar tbody th {
-  padding-inline-end: clamp(0.4rem, 2vw, 1.1rem);
-  font-size: 1.25rem;
+.sv-calendar tbody a {
+  display: block;
 }
-.sv-calendar td {
-  padding: 0;
+.sv-calendar tbody th a {
+  padding-block: 0.15rem;
+  color: var(--sv-ink);
+  font-size: 1.375rem;
+  text-decoration-thickness: 0.08em;
 }
-.sv-calendar a {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-width: clamp(1.5rem, 6.8vw, 2.6rem);
-  height: clamp(1.9rem, 7vw, 2.6rem);
-  font-size: 1.0625rem;
+.sv-calendar tbody td {
+  --wire: 0.8rem;
+  padding: 0 0 0.3rem;
+  background: linear-gradient(var(--sv-wire), var(--sv-wire)) 0 var(--wire) / 100% var(--sv-wire-width) no-repeat;
+  vertical-align: top;
 }
 .sv-calendar td a {
+  --w: 78%;
+  position: relative;
+  padding-block: calc(var(--wire) + var(--w) * 0.7 - 0.5em) calc(var(--w) * 0.5 - 0.5em);
+  color: var(--on-leaf);
+  font-size: 1rem;
+  text-align: center;
   text-decoration: none;
 }
 .sv-calendar td a::before {
   content: "";
   position: absolute;
   z-index: -1;
-  width: var(--leaf, 80%);
+  top: var(--wire);
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  margin-top: calc(var(--w) * 0.2);
   aspect-ratio: 1;
-  border-radius: 0 58% 52% 60%;
-  background: var(--sv-sheet);
+  border-radius: 0 58% 52% 58%;
+  background: var(--leaf);
+  /* the leaf is turned by 45 degrees, so its shadow is turned back */
+  box-shadow: calc((var(--sv-shadow-x) + var(--sv-shadow-y)) * 0.25) calc((var(--sv-shadow-y) - var(--sv-shadow-x)) * 0.25) 0
+    var(--sv-shadow-color);
+  transform: rotate(45deg);
+}
+.sv-calendar tbody {
+  position: relative;
+  z-index: 0;
 }
 .sv-calendar .s1 {
-  --leaf: 55%;
+  --w: 62%;
 }
 .sv-calendar .s2 {
-  --leaf: 68%;
+  --w: 70%;
 }
 .sv-calendar .s4 {
-  --leaf: 92%;
+  --w: 86%;
 }
 .sv-calendar .s5 {
-  --leaf: 104%;
+  --w: 94%;
 }
-.sv-calendar td a:hover::before {
-  background: var(--sv-now);
-}
-.sv-calendar td a:hover,
-.sv-calendar a[aria-current] {
+.sv-calendar td a:is(:hover, [aria-current]) {
   color: var(--sv-on-now);
 }
-.sv-calendar a[aria-current]::before {
-  outline: 2px solid var(--sv-ink);
+.sv-calendar td a:is(:hover, [aria-current])::before {
+  outline: 2px solid var(--sv-wire);
   background: var(--sv-now);
+}
+@media (min-width: 40rem) {
+  .sv-calendar tr > :first-child {
+    width: 3.6rem;
+  }
+  .sv-calendar td a {
+    font-size: 1.125rem;
+  }
 }
 
 /* Search results: the head gets small, so the first result is on the first screen. */
@@ -1172,6 +1228,13 @@ details[open] > summary::before {
   .sv-main > .sv-intro--results + .sv-finder {
     grid-area: 2 / 1 / 3 / 2;
     align-content: flex-start;
+  }
+  /* Open filters show the calendar; then the mobile of the years makes room for it. */
+  .sv-main:has(> .sv-finder > .sv-filters[open]) > .sv-intro--results + .sv-finder {
+    grid-column: 1 / -1;
+  }
+  .sv-intro--results:has(+ .sv-finder > .sv-filters[open]) .sv-archive {
+    display: none;
   }
   .sv-intro--results .sv-archive {
     grid-area: 1 / 2 / 3 / 3;
@@ -1292,6 +1355,12 @@ details[open] > summary::before {
 .sv-prose li > :is(ul, ol) {
   margin-block: 0.45em 0;
 }
+.sv-prose li > p {
+  margin-block-end: 0.2em;
+}
+.weeknote-link-list > li + li {
+  margin-top: 0.8em;
+}
 .sv-prose hr {
   width: 45%;
   height: 1.2rem;
@@ -1355,6 +1424,7 @@ pre {
   padding: 0;
 }
 .highlight pre {
+  margin: 0;
   padding: 1.35rem 1.5rem;
   overflow-x: auto;
   border-radius: inherit;
@@ -1696,25 +1766,9 @@ figcaption,
   place-items: center;
   height: 2rem;
   border-radius: 0 58% 52% 60%;
-  background: var(--sv-leaf-c);
-  color: var(--sv-on-c);
+  background: var(--leaf, var(--sv-leaf-c));
+  color: var(--on-leaf, var(--sv-on-c));
   font: 560 1.25rem/1 var(--sv-title-font);
-}
-.sv-chapters .a a::before {
-  background: var(--sv-leaf-a);
-  color: var(--sv-on-a);
-}
-.sv-chapters .b a::before {
-  background: var(--sv-leaf-b);
-  color: var(--sv-on-b);
-}
-.sv-chapters .d a::before {
-  background: var(--sv-leaf-d);
-  color: var(--sv-on-d);
-}
-.sv-chapters .e a::before {
-  background: var(--sv-leaf-e);
-  color: var(--sv-on-e);
 }
 .sv-chapters time {
   color: var(--sv-muted);
@@ -2265,6 +2319,10 @@ figcaption,
 .sv-lightbox__next {
   right: 1rem;
   bottom: 1rem;
+}
+
+.sv-calendar abbr {
+  text-decoration: none;
 }
 
 /* Without scripts the browser's own player takes the place of the controls. */

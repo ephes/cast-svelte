@@ -1,5 +1,14 @@
 {% load cast_svelte_tags i18n %}
 <section class="sv-finder" aria-label="{% translate "Search and filters" context "cast-svelte" %}">
+  {% if filters.active %}
+    <p class="sv-active">
+      {% if filters.count is not None %}<span class="sv-active__count">{% if subscribe.is_podcast %}{% blocktranslate trimmed count number=filters.count context "cast-svelte" %}{{ number }} episode{% plural %}{{ number }} episodes{% endblocktranslate %}{% else %}{% blocktranslate trimmed count number=filters.count context "cast-svelte" %}{{ number }} post{% plural %}{{ number }} posts{% endblocktranslate %}{% endif %}</span>{% endif %}
+      {% for filter in filters.active %}
+        <a href="{{ filter.url }}"><span class="sv-hidden">{% translate "Remove:" context "cast-svelte" %} </span>{{ filter.name }}</a>
+      {% endfor %}
+      <a class="sv-active__all" href="{% svelte_link blog_address %}">{% translate "Show everything" context "cast-svelte" %}</a>
+    </p>
+  {% endif %}
   {% if filterset.form.fields.search %}
     <form class="sv-search" method="get" role="search">
       {% for name, value in filters.kept %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
@@ -11,14 +20,6 @@
       </span>
       <button class="sv-button" type="submit">{% translate "Search" context "cast-svelte" %}</button>
     </form>
-  {% endif %}
-  {% if filters.active %}
-    <p class="sv-active">
-      {% for filter in filters.active %}
-        <a href="{{ filter.url }}"><span class="sv-hidden">{% translate "Remove:" context "cast-svelte" %} </span>{{ filter.name }}</a>
-      {% endfor %}
-      <a class="sv-active__all" href="{% svelte_link blog_address %}">{% translate "Show everything" context "cast-svelte" %}</a>
-    </p>
   {% endif %}
   {% if filters.categories or filters.tags or filters.years or filters.order %}
     <details class="sv-filters">
@@ -55,10 +56,20 @@
         {% if filters.years %}
           <section>
             <h2>{% translate "Months" context "cast-svelte" %}</h2>
-            {% for year in filters.years %}
-              <h3>{{ year.year }}</h3>
-              {% include "./_options.html" with options=year.months only %}
-            {% endfor %}
+            {% svelte_calendar filters.years as calendar %}
+            <table class="sv-calendar">
+              <thead>
+                <tr><td></td>{% for month in calendar.names %}<th scope="col"><abbr title="{{ month.name }}">{{ month.short_name }}</abbr></th>{% endfor %}</tr>
+              </thead>
+              <tbody>
+                {% for year in calendar.years %}
+                  <tr class="{{ year.color }}">
+                    <th scope="row">{% if year.url %}<a href="{{ year.url }}">{{ year.year }}</a>{% else %}{{ year.year }}{% endif %}</th>
+                    {% for month in year.months %}<td>{% if month %}<a class="s{{ month.size }}" href="{{ month.url }}" aria-label="{{ month.name }} {{ year.year }}: {{ month.count }}"{% if month.selected %} aria-current="true"{% endif %}>{{ month.count }}</a>{% endif %}</td>{% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
           </section>
         {% endif %}
       </div>
