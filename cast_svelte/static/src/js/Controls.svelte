@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The controls of an episode on its page. The server renders the same markup, see `_player.html`. */
-  import { player, playLabel, savedPosition, type Episode } from "./audio.svelte";
+  import { chapterAt, player, playLabel, savedPosition, type Episode } from "./audio.svelte";
   import Icon from "./Icon.svelte";
   import Slider from "./Slider.svelte";
   import { t } from "./texts";
@@ -17,6 +17,13 @@
   });
   const time = $derived(player.shownTime(episode) ?? start);
   const duration = $derived((current && player.duration) || episode.duration || 0);
+
+  // The chapter that the yellow leaf of the mobile stands for.
+  const place = $derived.by(() => {
+    const shown = player.shownTime(episode);
+    return shown === undefined ? -1 : chapterAt(episode.chapters, shown);
+  });
+  const chapter = $derived(episode.chapters[place]);
 
   function seek(position: number) {
     if (current) player.seek(position);
@@ -41,7 +48,7 @@
   <Icon name={active ? "pause" : "play"} />
 </button>
 <div class="sv-player__track">
-  <Slider {episode} {time} {duration} buffered={current ? player.buffered : 0} label={t("Position in the episode")} onseek={seek} />
+  <Slider {episode} {time} {duration} label={t("Position in the episode")} onseek={seek} />
   <p class="sv-player__times">
     <span>{formatTime(time)}</span>
     <span>{formatTime(duration)}</span>
@@ -64,6 +71,9 @@
   </button>
   <button class="sv-tool sv-tool--text" type="button" onclick={copyMoment}>{copied || t("Copy link to this moment")}</button>
 </div>
+{#if chapter && !player.failed}
+  <p class="sv-player__now"><b>{place + 1}</b> <span>{chapter.title}</span></p>
+{/if}
 <p class="sv-player__status" role="status">
   {#if current && player.failed}{t("The audio could not be loaded. Check your connection and press play again.")}{/if}
   <span class="sv-hidden">{copied}</span>

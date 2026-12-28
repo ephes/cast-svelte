@@ -1794,12 +1794,14 @@ figcaption,
 /* The position is a wire, the played part a band, the handle a weight that hangs from it. */
 .sv-slider {
   --track: 1rem;
+  --drop: 1.4rem;
+  --band: calc(min(var(--drop) / 2, var(--sv-played, 0) * 100rem) + var(--sv-played, 0) * (100% - var(--drop)));
   display: block;
   width: 100%;
   height: 3rem;
   margin: 0;
   background:
-    linear-gradient(var(--sv-accent), var(--sv-accent)) 0 calc(var(--track) - 3px) / var(--sv-played, 0%) 6px no-repeat,
+    linear-gradient(var(--sv-accent), var(--sv-accent)) 0 calc(var(--track) - 3px) / var(--band) 6px no-repeat,
     var(--sv-line) 0 calc(var(--track) - 1px) / 100% 2px no-repeat;
   cursor: pointer;
   appearance: none;
@@ -1853,12 +1855,53 @@ figcaption,
   align-items: center;
   gap: 0.25rem 0.5rem;
   min-height: 5.75rem;
-  margin: 0.5rem 0 0 -0.6rem;
+  margin: 0.5rem 0 0;
+}
+/* These work with one tap, so they look like the other buttons. */
+.sv-player__tools .sv-tool:not(.sv-tool--text) {
+  background: var(--sv-sheet);
+  box-shadow: var(--sv-lift);
+}
+@media (max-width: 29.99rem) {
+  .sv-player__tools .sv-tool--text {
+    flex: 1 0 100%;
+    justify-items: start;
+    margin-inline-start: -0.6rem;
+  }
 }
 .sv-player__status {
   grid-column: 1 / -1;
   min-height: 1.5em;
   font-size: var(--sv-size-small);
+}
+.sv-player__status,
+.sv-player__now {
+  grid-row: 3;
+  min-height: 2.5rem;
+  margin-top: 1rem;
+}
+.sv-player__now {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  font: 560 var(--sv-size-3) / 1.2 var(--sv-title-font);
+}
+.sv-player__now b {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  border-radius: 0 58% 52% 60%;
+  background: var(--sv-now);
+  color: var(--sv-on-now);
+  font: 560 1.25rem/1 var(--sv-title-font);
+}
+/* One line, so that nothing below moves from chapter to chapter; the list has the whole title. */
+.sv-player__now span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sv-player__mobile {
   --label: 25px;
@@ -2370,6 +2413,7 @@ figcaption,
 }
 .sv-bar .sv-slider {
   --track: 0.4rem;
+  --drop: 1.05rem;
   grid-column: 1 / -1;
   grid-row: 2;
   height: 2rem;

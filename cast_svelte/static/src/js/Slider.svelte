@@ -9,11 +9,10 @@
     episode: Episode;
     time: number;
     duration: number;
-    buffered: number;
     label: string;
     onseek: (time: number) => void;
   }
-  let { episode, time, duration, buffered, label, onseek }: Props = $props();
+  let { episode, time, duration, label, onseek }: Props = $props();
 
   // While the reader drags, the whole page follows the finger and not the audio.
   let dragged = $state<number>();
@@ -30,7 +29,7 @@
     if (dragged !== undefined) drag(undefined);
   }
   const shown = $derived(dragged ?? time);
-  const share = (seconds: number) => (duration ? `${Math.min(100, (seconds / duration) * 100)}%` : "0%");
+  const share = (seconds: number) => (duration ? Math.min(1, seconds / duration) : 0);
 </script>
 
 <input
@@ -44,7 +43,6 @@
   aria-label={label}
   aria-valuetext={t("%(time)s of %(duration)s", { time: formatTime(shown), duration: formatTime(duration) })}
   style:--sv-played={share(shown)}
-  style:--sv-buffered={share(buffered)}
   oninput={(event) => drag(event.currentTarget.valueAsNumber)}
   onchange={drop}
   onpointerup={drop}

@@ -35,7 +35,6 @@
       {episode}
       {time}
       duration={player.duration}
-      buffered={player.buffered}
       label={t("Position in the episode")}
       onseek={(time) => player.seek(time)}
     />

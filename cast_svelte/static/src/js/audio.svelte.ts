@@ -72,7 +72,6 @@ class Player {
   failed = $state(false);
   time = $state(0);
   duration = $state(0);
-  buffered = $state(0);
   rate = $state(1);
   muted = $state(false);
   /** Where the finger is on the slider of an episode. The audio jumps there at the end of the drag. */
@@ -180,7 +179,6 @@ class Player {
     const position = at ?? savedPosition(episode.audioId);
     this.episode = episode;
     this.duration = episode.duration ?? 0;
-    this.buffered = 0;
     const finished = at === undefined && this.duration > 0 && position > this.duration - FINISHED_SECONDS;
     this.time = finished ? 0 : position;
     this.#startAt = this.time || undefined;
@@ -235,10 +233,6 @@ class Player {
     });
     audio.addEventListener("error", () => {
       if (this.episode) this.#fail();
-    });
-    audio.addEventListener("progress", () => {
-      const { buffered } = audio;
-      if (buffered.length) this.buffered = buffered.end(buffered.length - 1);
     });
     audio.addEventListener("timeupdate", () => {
       if (this.#startAt !== undefined || !this.episode) return;

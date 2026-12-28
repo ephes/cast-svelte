@@ -32,9 +32,11 @@ test("replaces the server's controls and marks the running chapter", () => {
   mountIslands();
   flushSync();
   expect(document.querySelectorAll("[data-sv-player] .sv-play")).toHaveLength(1);
+  expect(document.querySelector(".sv-player__now")).toBeNull();
   playFrom("7", 130);
   flushSync();
   expect(document.querySelector("[aria-current]")!.textContent).toBe("Middle");
+  expect(document.querySelector(".sv-player__now")!.textContent).toBe("2 Middle");
   expect(document.querySelector("[data-sv-play]")!.getAttribute("aria-label")).toBe("Pause Fractions");
   expect(document.querySelector("#sv-bar .sv-bar__chapter")!.textContent).toBe("Middle");
   document.querySelector<HTMLButtonElement>(".sv-bar__close")!.click();
