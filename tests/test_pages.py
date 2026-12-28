@@ -75,6 +75,7 @@ def test_episode_has_one_player_with_chapters_and_transcript(client, episode):
     chapters = one(r"<ol data-sv-chapters.*?</ol>", html)
     assert re.findall(r'href="\?t=(\d+)"', chapters) == ["0", "70"]
     assert "Second chapter" in chapters
+    assert re.findall(r'datetime="(\w*)"', chapters) == ["PT0S", "PT70S"]
     transcript = one(r"<div data-sv-transcript.*?</div>", html)
     assert reverse("cast:episode-transcript", args=[episode.blog.slug, episode.slug]) in transcript
     assert "<noscript>" in html and "<audio controls" in html

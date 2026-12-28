@@ -4,8 +4,8 @@ A theme for [django-cast](https://github.com/ephes/django-cast), the blog and po
 
 Django renders every page completely: lists, posts, episodes, chapters, transcripts, filters and comments are in the
 HTML and work without JavaScript. Svelte 5 adds only what needs a script: the audio player, the transcript that follows
-playback, the picture view and the suggestions of the search field. A page without audio loads about 3 KB of script.
-There is no Node service on the server.
+playback, the picture view and the suggestions of the search field. The overview of a blog loads 4 KB of script, a post
+whose mobile follows the reader 24 KB, an episode 40 KB. There is no Node service on the server.
 
 Every post hangs on the wall as a mobile. Each leaf is a chapter of the episode or a section of the text, as large as it
 is long, and the arms are balanced by its weight. The mobile at the top is the archive, with a leaf for each year.

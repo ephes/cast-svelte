@@ -454,7 +454,9 @@ def svelte_ways(context: Context, options: dict[str, Any], newsletter_form: str)
     for way in ways:
         # Who speaks the visible label of a leaf reaches it, so its name contains the label.
         name = (
-            way["title"] if way["label"].casefold() in way["title"].casefold() else f"{way['label']}: {way['title']}"
+            way["title"]
+            if way["label"].casefold() in way["title"].casefold().split()
+            else f"{way['label']}: {way['title']}"
         )
         leaves.append(Leaf(way["weight"], name, f"#{way['id']}", way["label"]))
     for way, color in zip(ways, leaf_colors(leaves, limit=0), strict=True):
