@@ -1,6 +1,7 @@
 import { flushSync } from "svelte";
 import { player } from "../../cast_svelte/static/src/js/audio.svelte";
 import { mountIslands, openMoment, playFrom, unmountIslands } from "../../cast_svelte/static/src/js/islands.svelte";
+import { PATHS } from "../../cast_svelte/static/src/js/Icon.svelte";
 import { episode, fakeMedia } from "./setup";
 
 const other = { ...episode, audioId: 8, title: "Decimals", isExtra: true };
@@ -33,6 +34,20 @@ test("the bar appears when the controls of the page start playback", () => {
   document.querySelector<HTMLButtonElement>("[data-sv-player] .sv-play")!.click();
   flushSync();
   expect(document.querySelector("#sv-bar .sv-bar__title")!.textContent).toBe("Fractions");
+});
+
+test("a play button of a list shows what it does now", () => {
+  unmountIslands();
+  document.body.insertAdjacentHTML("beforeend", `<button data-sv-play="7"><svg><path d="${PATHS.play}"/></svg></button>`);
+  mountIslands();
+  flushSync();
+  const button = document.querySelector("button[data-sv-play]")!;
+  const shown = () => (flushSync(), [button.getAttribute("aria-label"), button.querySelector("path")!.getAttribute("d")]);
+  expect(shown()).toEqual(["Play Fractions", PATHS.play]);
+  playFrom("7", 18);
+  expect(shown()).toEqual(["Pause Fractions", PATHS.pause]);
+  player.pause();
+  expect(shown()).toEqual(["Play Fractions", PATHS.play]);
 });
 
 test("a link to a moment opens it without playing", () => {

@@ -16,6 +16,12 @@
 - A link copied from a further audio in the text names it (`?t=754&audio=8`), as do its chapters and its transcript. Without
   a name, the link means the main audio of the page. Before, it always opened the first player at that moment.
 - A search during playback no longer stops the episode.
+- While a slow page is on its way during playback, the old one is dimmed. Before, a tap seemed to do nothing.
+- The play button of the running episode in a list shows a pause sign.
+- Further pages of a list, and a list with the oldest posts first, begin with a small head, as search results do. Before, their
+  first screen on a phone looked like that of the first page.
+- Captions in the picture view stay clear of the buttons beside them on phones.
+- Long names in the head of a page are divided at a syllable on phones.
 - The title in the bar leads back to the player on the page of the episode. It loaded the page again before, and a comment
   that was being written was lost.
 - A jump to the start of an episode counts, also when the player is closed right after it.

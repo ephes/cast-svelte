@@ -113,7 +113,30 @@ test("back and forward again before the answer arrives changes nothing", async (
   deliver(new Response(page("first"), { headers: { "Content-Type": "text/html" } }));
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(document.title).toBe("next");
+  expect(document.querySelector("#sv-main")!.getAttribute("aria-busy")).not.toBe("true");
   expect(onPage).not.toHaveBeenCalled();
+});
+
+describe("while the next page is on its way", () => {
+  const isBusy = () => document.querySelector("#sv-main")!.getAttribute("aria-busy") === "true";
+  let deliver = (_: Response) => {};
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => (deliver = resolve))));
+    click("a");
+  });
+
+  test("the old one says so until it is replaced", async () => {
+    expect(isBusy()).toBe(true);
+    deliver(new Response(page("next"), { headers: { "Content-Type": "text/html" } }));
+    await vi.waitFor(() => expect(document.title).toBe("next"));
+    expect(isBusy()).toBe(false);
+  });
+
+  test("the browser takes over when the page cannot be fetched", async () => {
+    deliver(new Response("", { status: 500 }));
+    await vi.waitFor(() => expect(leave).toHaveBeenCalled());
+    expect(isBusy()).toBe(false);
+  });
 });
 
 test("the keyboard continues at the start of the new page", async () => {

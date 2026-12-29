@@ -377,6 +377,19 @@ def test_the_months_are_a_calendar(client, episode):
     assert "sv-intro--results" in html
 
 
+def test_the_head_is_small_where_the_reader_came_for_the_posts(client, episode, settings):
+    """On a phone, the second page began with the same full screen as the first one."""
+    settings.POST_LIST_PAGINATION = 1
+    episode.blog.add_child(
+        instance=Post(title="Note", slug="note", owner=episode.owner, visible_date=datetime(2020, 5, 4, tzinfo=UTC))
+    )
+    url = episode.blog.url
+    assert "sv-intro--results" not in get(client, url)
+    assert "sv-intro--results" not in get(client, url, page=1)
+    assert "sv-intro--results" in get(client, url, page=2)
+    assert "sv-intro--results" in get(client, url, o="visible_date")
+
+
 def test_the_archive_mobile_leads_to_a_year_and_then_to_its_months(client, episode):
     older = Post(title="Old note", slug="old", owner=episode.owner, visible_date=datetime(2020, 5, 4, tzinfo=UTC))
     episode.blog.add_child(instance=older)

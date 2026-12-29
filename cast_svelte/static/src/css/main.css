@@ -179,6 +179,11 @@ body {
   flex: 1;
   outline: none;
 }
+/* The next page is on its way during playback. Only a slow one is worth a sign. */
+.sv-main[aria-busy="true"] {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.4s;
+}
 .sv-header,
 .sv-main,
 .sv-footer {
@@ -554,6 +559,8 @@ path[id^="sv"] {
     max-width: 6.5rem;
     text-align: center;
     text-wrap: balance;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
   }
 }
 /* The choice between day and evening hangs below a lamp. */
@@ -1239,7 +1246,7 @@ details[open] > summary::before {
   }
 }
 
-/* Search results: the head gets small, so the first result is on the first screen. */
+/* Search results, further pages and another order: the head gets small, so the first post is on the first screen. */
 .sv-intro--results {
   display: block;
   padding-block: 0.5rem 0;
@@ -2534,6 +2541,9 @@ figcaption,
   justify-content: center;
   gap: 0 1.5rem;
   min-height: 1.5em;
+  /* Beside it are the buttons for the previous and the next picture. */
+  padding-inline: 3.75rem;
+  text-align: center;
 }
 .sv-lightbox .sv-tool {
   position: absolute;
@@ -2649,6 +2659,10 @@ figcaption,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* The wait before a slow page is dimmed is a delay of the transition, so it stays. */
+  .sv-main[aria-busy="true"] {
+    transition: opacity 0s 0.4s !important;
   }
 }
 

@@ -108,12 +108,18 @@ function showPage(page: Document): void {
   loadScripts(page);
 }
 
+/** The browser shows no progress for a page that is fetched here, so the old page tells that it is about to go. */
+function showWaiting(isWaiting: boolean): void {
+  document.querySelector("#sv-main")?.setAttribute("aria-busy", String(isWaiting));
+}
+
 async function open(url: URL, navigation: Navigation, position?: number, from = location.href): Promise<void> {
   const leave = navigation.leave ?? ((address: string) => location.assign(address));
   request?.abort();
   const current = (request = new AbortController());
   let page: Document | undefined;
   let address = url.href;
+  showWaiting(true);
   try {
     const signal = AbortSignal.any([current.signal, AbortSignal.timeout(PATIENCE_MS)]);
     const response = await fetch(url, { headers: { Accept: "text/html" }, signal });
@@ -128,6 +134,7 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
   if (current !== request) return;
   const isHistory = position !== undefined;
   if (!page) {
+    showWaiting(false);
     // Back and forward changed the address already.
     if (isHistory && !navigation.leave) location.reload();
     else leave(url.href);
@@ -196,6 +203,7 @@ export function setUpNavigation(navigation: Navigation): void {
       // Back and then forward again: the page in between is no longer wanted.
       request?.abort();
       request = undefined;
+      showWaiting(false);
       isTraveling = false;
       shownEntry = nameEntry();
       return;

@@ -1,6 +1,6 @@
 {
-  "_Icon-CVu0-iZS.js": {
-    "file": "Icon-CVu0-iZS.js",
+  "_Icon-BWUKXryZ.js": {
+    "file": "Icon-BWUKXryZ.js",
     "name": "Icon",
     "imports": [
       "_texts-EWgKJELE.js",
@@ -57,7 +57,7 @@
     ]
   },
   "js/islands.svelte.ts": {
-    "file": "islands.svelte-B9ga7yDE.js",
+    "file": "islands.svelte-C1RwoLUy.js",
     "name": "islands.svelte",
     "src": "js/islands.svelte.ts",
     "isDynamicEntry": true,
@@ -65,24 +65,24 @@
       "_client-CDrNC4Lc.js",
       "_time-RC-MmmZP.js",
       "_texts-EWgKJELE.js",
-      "_Icon-CVu0-iZS.js",
+      "_Icon-BWUKXryZ.js",
       "_preview-rf2EDP89.js",
       "_swing.svelte-CaKEHsQI.js"
     ]
   },
   "js/lightbox.ts": {
-    "file": "lightbox-34DhmbRz.js",
+    "file": "lightbox-0E_D9UOd.js",
     "name": "lightbox",
     "src": "js/lightbox.ts",
     "isDynamicEntry": true,
     "imports": [
       "_client-CDrNC4Lc.js",
       "_texts-EWgKJELE.js",
-      "_Icon-CVu0-iZS.js"
+      "_Icon-BWUKXryZ.js"
     ]
   },
   "js/main.ts": {
-    "file": "main-OhKRviBE.js",
+    "file": "main-kbAW0_9o.js",
     "name": "main",
     "src": "js/main.ts",
     "isEntry": true,
@@ -95,7 +95,7 @@
       "_swing.svelte-CaKEHsQI.js"
     ],
     "css": [
-      "main-D9Xs9BOe.css"
+      "main-Dq-YhkEF.css"
     ],
     "assets": [
       "truculenta-narrow-Dcrc-6g1.woff2",

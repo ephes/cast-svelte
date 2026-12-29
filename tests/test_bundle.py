@@ -59,6 +59,27 @@ def test_package_contains_no_tests_and_caches():
 )
 def test_long_rows_and_names_do_not_widen_the_page(selector, declaration):
     """Without them, 18 pages of posts or one long word ran past the edge of a phone."""
+    assert_styled(selector, declaration)
+
+
+@pytest.mark.parametrize(
+    ("selector", "declaration"),
+    [
+        # The button for the previous picture covered the start of a caption.
+        (".sv-lightbox figcaption", "padding-inline:3.75rem"),
+        # The name of another blog lost its last letter to the next line.
+        (".sv-header__links a", "hyphens:auto"),
+        # Nothing showed that a slow page was on its way during playback.
+        (".sv-main[aria-busy=true]", "opacity:.5"),
+        # Also with reduced motion only a slow page is dimmed, or each tap would flicker.
+        (".sv-main[aria-busy=true]", "transition:opacity 0s .4s!important"),
+    ],
+)
+def test_text_and_waiting_are_seen_on_phones(selector, declaration):
+    assert_styled(selector, declaration)
+
+
+def assert_styled(selector: str, declaration: str) -> None:
     css = (BUNDLE / json.loads((BUNDLE / "manifest.json").read_text())["js/main.ts"]["css"][0]).read_text()
     rules = re.findall(r"([^{}]+){([^{}]*)}", css)
     assert any(selector in names.split(",") and declaration in body.split(";") for names, body in rules)

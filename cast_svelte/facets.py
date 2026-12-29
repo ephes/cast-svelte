@@ -149,5 +149,6 @@ def filter_options(filterset: Any, params: QueryDict) -> dict[str, Any]:
         ]
         if "o" in fields
         else [],
+        "is_oldest_first": "o" in fields and order == "visible_date",
         "active": active_filters(filterset, params),
     }

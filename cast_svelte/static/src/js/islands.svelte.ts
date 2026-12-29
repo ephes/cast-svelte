@@ -3,6 +3,7 @@ import { mount, unmount, type Component } from "svelte";
 import { chapterAt, player, playLabel, type Episode } from "./audio.svelte";
 import Bar from "./Bar.svelte";
 import Controls from "./Controls.svelte";
+import { PATHS } from "./Icon.svelte";
 import { watch } from "./inview.svelte";
 import { pull, stopSwinging } from "./swing.svelte";
 import { parseTime } from "./time";
@@ -20,14 +21,15 @@ function keep<Props extends Record<string, unknown>>(component: Component<Props>
   mounted.push(() => void unmount(instance));
 }
 
-/** Play buttons of the list say what they do now. */
+/** Play buttons of the list say and show what they do now. */
 function labelButtons(): void {
   for (const button of document.querySelectorAll<HTMLElement>("button[data-sv-play]")) {
     const episode = readEpisode(button.dataset.svPlay);
     if (!episode) continue;
     $effect(() => {
       button.setAttribute("aria-label", playLabel(episode));
-      button.classList.toggle("is-playing", player.isCurrent(episode) && (player.playing || player.loading));
+      const active = player.isCurrent(episode) && (player.playing || player.loading);
+      button.querySelector("path")?.setAttribute("d", PATHS[active ? "pause" : "play"]);
     });
   }
 }
