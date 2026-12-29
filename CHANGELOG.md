@@ -22,4 +22,5 @@
 - Videos and embedded pages in a text load when the reader comes near, unless the text begins with the video.
 - An embedded page without a title is announced with the name of the site it comes from.
 - The overview of a podcast works without its cover while the media storage does not answer.
+- Phones never scroll sideways: page numbers wrap, and so do long names, tags, search terms and addresses.
 - Light and dark, English and German.

@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 PACKAGE = Path(__file__).parents[1] / "cast_svelte"
 BUNDLE = PACKAGE / "static/cast_svelte"
 
@@ -34,3 +36,29 @@ def test_package_contains_no_tests_and_caches():
     """The build puts every file below the package into the wheel, also those Git ignores."""
     unwanted = [path for path in PACKAGE.rglob("*") if path.name == "node_modules" or ".test." in path.name]
     assert unwanted == []
+
+
+@pytest.mark.parametrize(
+    ("selector", "declaration"),
+    [
+        (".sv-pages ol", "flex-wrap:wrap"),
+        (".sv-intro--mobile", "grid-template-columns:minmax(0,1fr)"),
+        (".sv-header", "overflow-wrap:anywhere"),
+        (".sv-byline", "overflow-wrap:anywhere"),
+        (".sv-active", "overflow-wrap:anywhere"),
+        (".sv-options", "overflow-wrap:anywhere"),
+        (".sv-suggestions", "overflow-wrap:anywhere"),
+        (".sv-turn__head", "overflow-wrap:anywhere"),
+        (".episode-contributors__list", "overflow-wrap:anywhere"),
+        (".comment-item h3", "overflow-wrap:anywhere"),
+        (".sv-intro--mobile h1", "overflow-wrap:anywhere"),
+        (".sv-page h1", "overflow-wrap:anywhere"),
+        (".sv-lightbox figcaption", "overflow-wrap:anywhere"),
+        (".sv-lightbox figure", "grid-template-columns:minmax(0,1fr)"),
+    ],
+)
+def test_long_rows_and_names_do_not_widen_the_page(selector, declaration):
+    """Without them, 18 pages of posts or one long word ran past the edge of a phone."""
+    css = (BUNDLE / json.loads((BUNDLE / "manifest.json").read_text())["js/main.ts"]["css"][0]).read_text()
+    rules = re.findall(r"([^{}]+){([^{}]*)}", css)
+    assert any(selector in names.split(",") and declaration in body.split(";") for names, body in rules)

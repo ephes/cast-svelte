@@ -162,6 +162,19 @@ body {
   font: 400 var(--sv-size-text) / 1.52 var(--sv-text-font);
   overflow-wrap: break-word;
 }
+/* Names, tags and titles as items of a flex or grid box: `break-word` alone would leave such an item as wide
+   as its longest word, and the page would scroll sideways on phones. */
+.sv-header,
+.sv-byline,
+.sv-active,
+.sv-options,
+.sv-suggestions,
+.sv-turn__head,
+.episode-contributors__list,
+.comment-item h3,
+.sv-lightbox figcaption {
+  overflow-wrap: anywhere;
+}
 .sv-main {
   flex: 1;
   outline: none;
@@ -656,6 +669,7 @@ path[id^="sv"] {
    the title, cut in halves, so the beam meets its center, whatever its length. */
 .sv-intro--mobile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-top: 0;
 }
@@ -663,6 +677,7 @@ path[id^="sv"] {
 .sv-page h1 {
   width: fit-content;
   padding-top: 2.6rem;
+  overflow-wrap: anywhere;
   background: var(--sv-haze) 50% 0 / var(--sv-wire-width) 2.4rem no-repeat;
 }
 .sv-archive .sv-mobile {
@@ -1120,6 +1135,7 @@ details[open] > summary::before {
   padding-block: 0.4rem;
 }
 .sv-options small {
+  flex: none;
   color: var(--sv-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1292,6 +1308,8 @@ details[open] > summary::before {
 }
 .sv-pages ol {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.35rem;
   list-style: none;
 }
@@ -2493,6 +2511,7 @@ figcaption,
 }
 .sv-lightbox figure {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 2rem;
   place-items: center;
