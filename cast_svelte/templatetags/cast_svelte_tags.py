@@ -1,3 +1,4 @@
+import logging
 import re
 from html import unescape
 from types import SimpleNamespace
@@ -14,7 +15,6 @@ from django.utils.html import escape, format_html, json_script
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import pgettext
-from wagtail.images.models import SourceImageIOError
 
 from cast_svelte.body import ATTRIBUTES, mark_sections, place_small_pictures, prepare_body
 from cast_svelte.facets import filter_options, month_names
@@ -22,6 +22,20 @@ from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
 from cast_svelte.subscribe import subscribe_options, ways_to_subscribe
 from cast_svelte.texts import translated_texts
+
+logger = logging.getLogger(__name__)
+
+try:
+    from cast.renditions import get_rendition_or_none
+except ImportError:  # django-cast 0.2.70
+
+    def get_rendition_or_none(image: Any, filter_spec: str) -> Any:
+        try:
+            return image.get_rendition(filter_spec)
+        except Exception:  # Every storage has errors of its own.
+            logger.warning("Could not create the rendition %s of image %s", filter_spec, image.pk, exc_info=True)
+            return None
+
 
 THEME = "svelte"
 # Leaves of the mobile of an episode or a post. Beyond that, short chapters or sections share one.
@@ -232,13 +246,10 @@ def svelte_item(items: dict[Any, Any], key: Any) -> Any:
 
 @register.simple_tag
 def svelte_cover(blog: Any) -> dict[str, Any] | None:
-    """The cover of a blog in the size of this theme, or None without a readable one."""
+    """The cover of a blog in the size of this theme, or None if there is none or it cannot be made."""
     image = getattr(blog, "cover_image", None)
-    if image is None:
-        return None
-    try:
-        rendition = image.get_rendition("max-512x512|format-webp")
-    except (OSError, SourceImageIOError):
+    rendition = get_rendition_or_none(image, "max-512x512|format-webp") if image else None
+    if rendition is None:
         return None
     alt = blog.cover_alt_text or ""
     return {"url": rendition.url, "width": rendition.width, "height": rendition.height, "alt": alt}

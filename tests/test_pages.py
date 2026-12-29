@@ -9,6 +9,7 @@ import pytest
 from cast import devdata
 from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Podcast, Post, Video
 from cast.models.theme import get_required_template_names, get_template_base_dir_choices
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.template import Context, Template
@@ -17,7 +18,6 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import translation
 from wagtail.images import get_image_model
-from wagtail.images.models import SourceImageIOError
 from wagtail.images.tests.utils import get_test_image_file
 
 from cast_svelte.csp import COLOR_SCHEME_SCRIPT_HASH
@@ -414,15 +414,24 @@ def test_list_names_the_people_of_an_episode_and_shows_the_cover(client, episode
     assert 'alt="Two microphones" width="512" height="512"' in cover and ".webp" in cover
 
 
-def test_an_unreadable_cover_does_not_break_the_list(client, podcast, monkeypatch):
-    def fail(*args):
-        raise SourceImageIOError("The file is gone")
+class StorageError(Exception):
+    """Like the errors of botocore, no ``OSError``."""
 
+
+@pytest.mark.parametrize("error", [FileNotFoundError, StorageError])
+def test_the_list_works_while_its_cover_cannot_be_made(client, podcast, monkeypatch, error):
+    def fail(*args, **kwargs):
+        raise error("no answer")
+
+    cache.clear()  # It knows renditions by the number of the image, which other tests use too.
     podcast.cover_image = Image.objects.create(title="Cover", file=get_test_image_file())
     podcast.save()
-    monkeypatch.setattr(Image, "get_rendition", fail)
+    with monkeypatch.context() as storage:
+        storage.setattr(podcast.cover_image.file.storage.__class__, "_open", fail)
+        assert "sv-cover" not in get(client, podcast.url)
 
-    assert "sv-cover" not in get(client, podcast.url)
+    cache.clear()  # django-cast waits ten minutes before it tries again.
+    assert "sv-cover" in get(client, podcast.url)
 
 
 def add_photo_and_video(post):
