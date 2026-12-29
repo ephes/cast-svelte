@@ -1,8 +1,10 @@
 from types import SimpleNamespace
 
+import pytest
 from django.template.loader import render_to_string
+from django.utils import translation
 
-from cast_svelte.body import load_images, mark_sections, place_small_pictures, prepare_body
+from cast_svelte.body import load_images, mark_sections, name_frames, place_small_pictures, prepare_body
 
 
 def body(html: str, **options) -> str:
@@ -45,7 +47,7 @@ def test_only_a_visible_first_image_loads_at_once():
 def test_videos_and_embedded_pages_load_while_scrolling():
     video, frame = (
         '<video controls poster="a.webp"><source src="a.mp4"></video>',
-        '<iframe src="https://example.com/">',
+        '<iframe title="Map" src="https://example.com/">',
     )
     late_video, late_frame = (tag.replace(" ", ' loading="lazy" ', 1) for tag in (video, frame))
     text, image = f"<p>{'word ' * 100}</p>", '<img src="a.jpg">'
@@ -57,13 +59,38 @@ def test_videos_and_embedded_pages_load_while_scrolling():
     assert body(frame, first_image_is_visible=True) == late_frame
     # An embedded page is not counted: the image after it is still the first one.
     assert "fetchpriority" in body(frame + image, first_image_is_visible=True)
-    for tag in ('<video loading="eager">', '<iframe loading="eager" src="https://example.com/">'):
+    for tag in ('<video loading="eager">', '<iframe loading="eager" title="Map" src="https://example.com/">'):
         assert body(tag) == tag
 
 
 def test_a_link_around_an_image_without_a_description_gets_a_name():
     assert 'aria-label="Open the image"' in body('<a href="a.jpg"><img src="a.jpg" alt=""></a>')
     assert "aria-label" not in body('<a href="a.jpg"><img src="a.jpg" alt="A cat"></a>')
+
+
+@pytest.mark.parametrize(
+    ("attributes", "title"),
+    [
+        (' src="https://maps.example.com/a?b=1&amp;c=2"', "Embedded page from maps.example.com"),
+        (' title="" src="https://example.com/"', "Embedded page from example.com"),
+        (' src="/files/chart.html"', "Embedded page"),
+        (' src="https://[broken/"', "Embedded page"),
+        ("", "Embedded page"),
+    ],
+)
+def test_an_embedded_page_gets_a_name(attributes, title):
+    html = body(f"<iframe{attributes}></iframe>")
+    assert html.count("title=") == 1 and f'title="{title}"' in html
+
+
+def test_the_name_of_an_embedded_page_is_translated():
+    with translation.override("de"):
+        assert 'title="Eingebettete Seite von example.com"' in body('<iframe src="https://example.com/"></iframe>')
+
+
+def test_a_named_embedded_page_keeps_its_name():
+    for name in ('title="A map"', "aria-label='A map'", 'aria-labelledby="map"'):
+        assert name_frames(f"<iframe {name}></iframe>") == f"<iframe {name}></iframe>"
 
 
 def test_code_can_be_scrolled_with_the_keyboard():

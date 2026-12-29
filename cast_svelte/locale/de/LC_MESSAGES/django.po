@@ -19,6 +19,17 @@ msgctxt "cast-svelte"
 msgid "Open the image"
 msgstr "Bild öffnen"
 
+#: body.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "Embedded page from %(host)s"
+msgstr "Eingebettete Seite von %(host)s"
+
+#: body.py
+msgctxt "cast-svelte"
+msgid "Embedded page"
+msgstr "Eingebettete Seite"
+
 #: facets.py
 #, python-format
 msgctxt "cast-svelte"

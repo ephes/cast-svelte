@@ -20,4 +20,5 @@
 - On the page of a post, posters of videos and the picture its text begins with are small copies from the site itself, if
   django-cast 0.2.71 is installed and its URLs are included.
 - Videos and embedded pages in a text load when the reader comes near, unless the text begins with the video.
+- An embedded page without a title is announced with the name of the site it comes from.
 - Light and dark, English and German.

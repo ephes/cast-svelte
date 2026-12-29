@@ -8,14 +8,17 @@ rendered HTML:
 - headings continue the outline of the page without skipping a level,
 - the image or video a reader sees first loads at once, all others and embedded pages
   while scrolling, and every image names the width it really gets,
-- a link that only contains an image without alternative text gets a name,
+- a link that only contains an image without alternative text gets a name, and so does
+  an embedded page,
 - code blocks can be scrolled with the keyboard,
 - the sections of a post get an address and the color of their leaf in its mobile,
 - on the page of a post, posters of videos and the image a phone shows first are small copies.
 """
 
 import re
+from html import unescape
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.utils.html import escape, strip_tags
 from django.utils.text import slugify
@@ -35,6 +38,7 @@ IMAGE_LINK = re.compile(
     rf"<img\b({ATTRIBUTES})>\s*(?:</picture>\s*)?</a>)",
     re.IGNORECASE,
 )
+FRAME = re.compile(rf"<iframe\b({ATTRIBUTES})>", re.IGNORECASE)
 CODE_BLOCK = re.compile(r'(<div class="highlight"><pre)(?=>)', re.IGNORECASE)
 EMPTY_ALT = re.compile(r"""\balt\s*=\s*(?:""|'')""", re.IGNORECASE)
 
@@ -157,8 +161,31 @@ def name_image_links(html: str) -> str:
     return IMAGE_LINK.sub(replace, html)
 
 
+def name_frames(html: str) -> str:
+    """Name embedded pages after the site they come from: screen readers announce them by their title."""
+
+    def replace(match: re.Match[str]) -> str:
+        attributes = match[1]
+        names = (attribute(attributes, name) for name in ("title", "aria-label", "aria-labelledby"))
+        if any(name and (name[1] or name[2]) for name in names):
+            return match[0]
+        source = attribute(attributes, "src")
+        try:
+            host = urlsplit(unescape(source[1] or source[2] or "")).hostname if source else None
+        except ValueError:  # An address with a stray bracket.
+            host = None
+        if host:
+            title = pgettext("cast-svelte", "Embedded page from %(host)s") % {"host": host}
+        else:
+            title = pgettext("cast-svelte", "Embedded page")
+        return f'<iframe title="{escape(title)}"{without_attribute(attributes, "title")}>'
+
+    return FRAME.sub(replace, html)
+
+
 def prepare_body(html: str, *, first_level: int, first_image_is_visible: bool) -> str:
     html = outline_headings(html, first_level)
     html = load_images(html, first_image_is_visible=first_image_is_visible)
     html = name_image_links(html)
+    html = name_frames(html)
     return CODE_BLOCK.sub(r'\1 tabindex="0"', html)
