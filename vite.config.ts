@@ -7,6 +7,8 @@ const source = resolve(import.meta.dirname, "cast_svelte/static/src");
 export default defineConfig({
   plugins: [svelte({ configFile: false })],
   root: source,
+  // Everything below the root is part of the Python package, so caches and tests live outside.
+  cacheDir: resolve(import.meta.dirname, "node_modules/.vite"),
   base: "/static/",
   server: {
     host: "localhost",
@@ -41,6 +43,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    include: ["tests/**/*.test.ts"],
+    dir: resolve(import.meta.dirname, "tests/js"),
+    include: ["**/*.test.ts"],
   },
 });

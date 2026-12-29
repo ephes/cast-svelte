@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The controls of an episode on its page. The server renders the same markup, see `_player.html`. */
-  import { chapterAt, player, playLabel, savedPosition, type Episode } from "./audio.svelte";
+  import { chapterAt, player, playLabel, type Episode } from "./audio.svelte";
   import Icon from "./Icon.svelte";
   import Slider from "./Slider.svelte";
   import { t } from "./texts";
@@ -13,7 +13,7 @@
   // Where the episode would continue, before it plays and after the bar was closed.
   let start = $state(0);
   $effect.pre(() => {
-    if (!current) start = savedPosition(episode.audioId);
+    if (!current) start = player.startOf(episode);
   });
   const time = $derived(player.shownTime(episode) ?? start);
   const duration = $derived((current && player.duration) || episode.duration || 0);

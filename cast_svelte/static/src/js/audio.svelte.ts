@@ -76,6 +76,8 @@ class Player {
   muted = $state(false);
   /** Where the finger is on the slider of an episode. The audio jumps there at the end of the drag. */
   dragged = $state.raw<{ audioId: number; time: number }>();
+  /** Where a link asked an episode to begin while another one was loaded. */
+  linked = $state.raw<{ audioId: number; time: number }>();
 
   #audio: HTMLAudioElement | undefined;
   /** Where playback begins once the browser knows the file. */
@@ -97,6 +99,11 @@ class Player {
   shownTime(episode: Episode): number | undefined {
     if (this.dragged?.audioId === episode.audioId) return this.dragged.time;
     return this.isCurrent(episode) ? this.time : undefined;
+  }
+
+  /** Where an episode begins that is not loaded yet. */
+  startOf(episode: Episode): number {
+    return this.linked?.audioId === episode.audioId ? this.linked.time : savedPosition(episode.audioId);
   }
 
   toggle(episode: Episode): void {
@@ -121,9 +128,11 @@ class Player {
     });
   }
 
-  /** Show the episode at a moment without playing it. */
-  prepare(episode: Episode, at: number): void {
-    this.#load(episode, at);
+  /** A link asks for a moment of the episode. It never starts playback, and another loaded episode goes on. */
+  open(episode: Episode, at: number): void {
+    if (this.isCurrent(episode)) this.seek(at);
+    else if (this.episode) this.linked = { audioId: episode.audioId, time: at };
+    else this.#load(episode, at);
   }
 
   pause(): void {
@@ -176,6 +185,10 @@ class Player {
   #load(episode: Episode, at?: number): void {
     this.#remember();
     this.#moved = false;
+    if (this.linked?.audioId === episode.audioId) {
+      at ??= this.linked.time;
+      this.linked = undefined;
+    }
     const position = at ?? savedPosition(episode.audioId);
     this.episode = episode;
     this.duration = episode.duration ?? 0;

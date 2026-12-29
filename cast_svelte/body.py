@@ -6,8 +6,8 @@ images come from django-cast's shared image template. This module adjusts the
 rendered HTML:
 
 - headings continue the outline of the page without skipping a level,
-- the image a reader sees first loads at once, all others while scrolling, and
-  every image names the width it really gets,
+- the image or video a reader sees first loads at once, all others and embedded pages
+  while scrolling, and every image names the width it really gets,
 - a link that only contains an image without alternative text gets a name,
 - code blocks can be scrolled with the keyboard,
 - the sections of a post get an address and the color of their leaf in its mobile,
@@ -29,6 +29,7 @@ except ImportError:  # django-cast before 0.2.71
 ATTRIBUTES = r"""(?:[^<>"']|"[^"]*"|'[^']*')*"""
 HEADING = re.compile(rf"<(/?)h([1-6])\b({ATTRIBUTES})>", re.IGNORECASE)
 IMAGE = re.compile(rf"<(img|source)\b({ATTRIBUTES})>", re.IGNORECASE)
+MEDIA = re.compile(rf"<(img|source|video|iframe)\b({ATTRIBUTES})>", re.IGNORECASE)
 IMAGE_LINK = re.compile(
     rf"<a\b({ATTRIBUTES})>(\s*(?:<picture\b{ATTRIBUTES}>\s*)?(?:<source\b{ATTRIBUTES}>\s*)*"
     rf"<img\b({ATTRIBUTES})>\s*(?:</picture>\s*)?</a>)",
@@ -116,12 +117,17 @@ def place_small_pictures(html: str, page: Any, *, first_image_leads: bool) -> st
 
 
 def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_SIZES) -> str:
-    """Set the loading order and the rendered width of the images in the text."""
+    """Set the loading order of images, videos and embedded pages in the text, and the rendered width of the images."""
     seen = 0
 
     def replace(match: re.Match[str]) -> str:
         nonlocal seen
         tag, attributes = match[1].lower(), match[2].rstrip(" \n\t/")
+        is_first = not seen and first_image_is_visible and is_on_first_screen(html, match.start())
+        if tag in {"video", "iframe"}:
+            seen += tag == "video"
+            is_late = not attribute(attributes, "loading") and (tag == "iframe" or not is_first)
+            return f'<{match[1]} loading="lazy"{match[2]}>' if is_late else match[0]
         # Gallery thumbnails name their own width.
         in_text = "cast-gallery" not in attributes and "sv-" not in attributes
         if in_text and attribute(attributes, "sizes"):
@@ -131,11 +137,11 @@ def load_images(html: str, *, first_image_is_visible: bool, sizes: str = IMAGE_S
         seen += 1
         attributes = without_attribute(without_attribute(attributes, "loading"), "fetchpriority")
         # Browsers read the attributes in order: a lazy image must say so before its address.
-        if seen == 1 and first_image_is_visible and is_on_first_screen(html, match.start()):
+        if is_first:
             return f'<img fetchpriority="high"{attributes}>'
         return f'<img loading="lazy" decoding="async"{without_attribute(attributes, "decoding")}>'
 
-    return IMAGE.sub(replace, html)
+    return MEDIA.sub(replace, html)
 
 
 def name_image_links(html: str) -> str:

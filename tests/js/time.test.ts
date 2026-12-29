@@ -1,4 +1,4 @@
-import { formatTime, parseTime } from "../js/time";
+import { formatTime, parseTime } from "../../cast_svelte/static/src/js/time";
 
 test("shows hours only when there are some", () => {
   expect([0, 59.9, 61, 3725, Number.NaN].map(formatTime)).toEqual(["0:00", "0:59", "1:01", "1:02:05", "0:00"]);

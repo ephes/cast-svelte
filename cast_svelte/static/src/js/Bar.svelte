@@ -3,6 +3,7 @@
   import { chapterAt, player, playLabel } from "./audio.svelte";
   import Icon from "./Icon.svelte";
   import { isInView } from "./inview.svelte";
+  import { keepPreview } from "./preview";
   import Slider from "./Slider.svelte";
   import { t } from "./texts";
   import { formatTime } from "./time";
@@ -24,7 +25,7 @@
     </button>
     <div class="sv-bar__text">
       {#if episode.permalink}
-        <a class="sv-bar__title" href={episode.permalink}>{episode.title}</a>
+        <a class="sv-bar__title" href={keepPreview(episode.permalink)}>{episode.title}</a>
       {:else}
         <span class="sv-bar__title">{episode.title}</span>
       {/if}

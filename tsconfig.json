@@ -15,5 +15,5 @@
     "types": ["svelte", "vite/client", "vitest/globals"]
   },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
-  "include": ["cast_svelte/static/src/**/*.ts", "cast_svelte/static/src/**/*.svelte"]
+  "include": ["cast_svelte/static/src/**/*.ts", "cast_svelte/static/src/**/*.svelte", "tests/js/**/*.ts"]
 }

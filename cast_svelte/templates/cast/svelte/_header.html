@@ -4,7 +4,7 @@
   <a class="sv-header__title" href="{% svelte_link title_address %}"{% if is_overview %} aria-current="page"{% endif %}>{{ site_title }}</a>
   <nav class="sv-header__links" aria-label="{% translate "Site" context "cast-svelte" %}">
     {% for url, text in root_nav_links %}
-      {% if url != blog_address and url != blog.full_url %}<a href="{{ url }}">{{ text }}</a>{% endif %}
+      {% if url != blog_address and url != blog.full_url %}<a href="{% svelte_link url %}">{{ text }}</a>{% endif %}
     {% endfor %}
     {% if subscribe.page_url %}
       <a href="{% svelte_link subscribe.page_url %}"{% if is_feed_page %} aria-current="page"{% endif %}>

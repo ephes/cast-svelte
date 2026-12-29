@@ -114,13 +114,17 @@ export function playFrom(audioId: string | undefined, time: number): void {
   player.play(episode, time);
 }
 
-/** A link with `?t=` opens the episode at this moment. Playing needs a click: browsers block sound before one. */
-export function openMoment(): void {
+/**
+ * A link with `?t=` opens the episode at this moment. Playing needs a click: browsers block sound before one.
+ * Going back to such an address is no such wish: the loaded episode stays where it is.
+ */
+export function openMoment(isHistory: boolean): void {
+  player.linked = undefined;
   const time = parseTime(new URLSearchParams(location.search).get("t"));
   const target = document.querySelector<HTMLElement>("[data-sv-player]");
-  if (time === undefined || !target || player.episode) return;
+  if (time === undefined || !target) return;
   const episode = readEpisode(target.dataset.svPlayer);
-  if (episode) player.prepare(episode, time);
+  if (episode && !(isHistory && player.isCurrent(episode))) player.open(episode, time);
 }
 
 // The controls of an episode start playback themselves.

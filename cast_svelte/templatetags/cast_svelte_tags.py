@@ -1,4 +1,5 @@
 import re
+from html import unescape
 from types import SimpleNamespace
 from typing import Any
 
@@ -9,12 +10,13 @@ from django.template import Context, NodeList, TemplateDoesNotExist
 from django.template.base import FilterExpression, Parser, Token, token_kwargs
 from django.template.loader import get_template
 from django.utils.encoding import escape_uri_path
-from django.utils.html import format_html, json_script
+from django.utils.html import escape, format_html, json_script
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import pgettext
 from wagtail.images.models import SourceImageIOError
 
-from cast_svelte.body import mark_sections, place_small_pictures, prepare_body
+from cast_svelte.body import ATTRIBUTES, mark_sections, place_small_pictures, prepare_body
 from cast_svelte.facets import filter_options, month_names
 from cast_svelte.mobile import Leaf, leaf_colors, mobile, seek_value, shapes
 from cast_svelte.parts import chapter_parts, rendered_parts, text_parts
@@ -24,6 +26,9 @@ from cast_svelte.texts import translated_texts
 THEME = "svelte"
 # Leaves of the mobile of an episode or a post. Beyond that, short chapters or sections share one.
 MAX_LEAVES = 40
+
+# The address of a link in the text of a post.
+ADDRESS = re.compile(rf'(<a\b{ATTRIBUTES}?\shref=")([^"]*)"', re.IGNORECASE)
 
 register = template.Library()
 
@@ -46,6 +51,8 @@ class BodyNode(template.Node):
             first_level=int(options.get("first_level") or 2),
             first_image_is_visible=bool(options.get("first_image_is_visible")),
         )
+        if is_theme_preview(context.get("request")):
+            html = ADDRESS.sub(lambda match: f'{match[1]}{escape(svelte_link(context, unescape(match[2])))}"', html)
         if not options.get("sections"):
             return mark_safe(html)
         context["post_text"] = text_with_sections(html)
@@ -101,7 +108,11 @@ def is_theme_preview(request: Any) -> bool:
 def svelte_link(context: Context, url: Any) -> str:
     """Keep ``?theme=svelte`` on a link of this site while the reader previews the theme."""
     url = str(url or "")
-    if not url.startswith("/") or url.startswith("//") or not is_theme_preview(context.get("request")):
+    request = context.get("request")
+    if not is_theme_preview(request):
+        return url
+    # django-cast also gives complete addresses of this site, such as the one of a transcript.
+    if not url_has_allowed_host_and_scheme(url, {request.get_host()}) or not url.startswith(("/", "http")):
         return url
     address, separator, fragment = url.partition("#")
     if re.search(r"[?&]theme=", address):
@@ -295,10 +306,14 @@ def svelte_audio_element_id(audio_id: str) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def svelte_moment(context: Context, seconds: float) -> str:
-    """A link to this moment of the episode: ``?t=754``, also while previewing the theme."""
-    preview = f"theme={THEME}&" if is_theme_preview(context.get("request")) else ""
-    return f"?{preview}t={int(seconds)}"
+def svelte_moment(context: Context, seconds: float | str, url: str = "") -> str:
+    """A link to this moment of the episode, on this page or on another one: ``?t=754``, also in a preview."""
+    if not url:
+        preview = f"theme={THEME}&" if is_theme_preview(context.get("request")) else ""
+        return f"?{preview}t={int(seconds)}"
+    address = svelte_link(context, url)
+    # A line of a transcript can come without a time.
+    return address if seconds == "" else f"{address}{'&' if '?' in address else '?'}t={int(seconds)}"
 
 
 @register.simple_tag(takes_context=True)

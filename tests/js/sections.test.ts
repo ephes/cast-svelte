@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { followSections } from "../js/sections";
+import { followSections } from "../../cast_svelte/static/src/js/sections";
 
 let report: (entries: { target: Element; isIntersecting: boolean }[]) => void;
 const disconnect = vi.fn();

@@ -3,13 +3,15 @@
 import json
 import re
 from datetime import UTC, datetime
+from html import unescape
 
 import pytest
 from cast import devdata
-from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Post, Video
+from cast.models import Audio, ChapterMark, Contributor, Episode, EpisodeContributor, Podcast, Post, Video
 from cast.models.theme import get_required_template_names, get_template_base_dir_choices
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
+from django.template import Context, Template
 from django.template.loader import get_template, render_to_string
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -19,6 +21,8 @@ from wagtail.images.models import SourceImageIOError
 from wagtail.images.tests.utils import get_test_image_file
 
 from cast_svelte.csp import COLOR_SCHEME_SCRIPT_HASH
+from cast_svelte.subscribe import safe_link
+from cast_svelte.templatetags.cast_svelte_tags import svelte_link
 
 THEME = "svelte"
 Image = get_image_model()
@@ -177,6 +181,52 @@ def test_the_theme_can_be_changed_and_a_preview_kept(client, podcast):
     assert f'href="{podcast.url}?theme=svelte"' in preview
 
 
+def test_a_preview_stays_in_the_theme(client, episode):
+    """Every link of these pages to another page of the site keeps the theme, except feeds and the switch."""
+    blog = episode.blog
+    blog.template_base_dir = "plain"
+    blog.save()
+    second = Podcast(title="Second", slug="second", owner=blog.owner)
+    blog.get_parent().add_child(instance=second)
+    transcript = reverse("cast:episode-transcript", args=[blog.slug, episode.slug])
+    for url in (blog.url, episode.url, transcript):
+        html = get(client, url, theme=THEME)
+        links = [unescape(link) for link in re.findall(r'<a [^>]*href="([^"]*)"', html)]
+        pages = [link for link in links if link.startswith(("/", "http://testserver", "?"))]
+        assert len(pages) > 3
+        assert [link for link in pages if "theme=svelte" not in link] == []
+    assert f"{episode.url}?theme=svelte&t=1" in links
+    assert f"{second.url}?theme=svelte" in get(client, blog.url, theme=THEME)
+    assert f'href="http://testserver{transcript}?theme=svelte"' in get(client, episode.url, theme=THEME)
+
+
+def test_links_in_a_text_keep_the_previewed_theme(rf):
+    text = '<a class="x" href="/a/?b=1&amp;c=2#d">1</a><a href="https://example.com/?a=1&amp;b">2</a><a name="n">3</a>'
+    template = Template("{% load cast_svelte_tags %}{% svelte_body %}" + text + "{% endsvelte_body %}")
+    assert template.render(Context({"request": rf.get("/")})) == text
+    preview = template.render(Context({"request": rf.get("/", {"theme": THEME})}))
+    assert preview == text.replace("c=2#d", "c=2&amp;theme=svelte#d")
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("/show/", "/show/?theme=svelte"),
+        ("/show/?a=b#c", "/show/?a=b&theme=svelte#c"),
+        ("http://testserver/show/", "http://testserver/show/?theme=svelte"),
+        ("https://example.com/show/", "https://example.com/show/"),
+        ("//example.com/", "//example.com/"),
+        ("/show/?theme=vue", "/show/?theme=vue"),
+        ("mailto:a@example.com", "mailto:a@example.com"),
+        ("#text", "#text"),
+        ("", ""),
+    ],
+)
+def test_only_links_of_this_site_keep_the_theme(rf, link, expected):
+    assert svelte_link({"request": rf.get("/", {"theme": THEME})}, link) == expected
+    assert svelte_link({"request": rf.get("/")}, link) == link
+
+
 @pytest.mark.parametrize("name", ["400", "403", "403_csrf", "404", "500"])
 def test_error_pages_need_no_context(name):
     html = render_to_string(f"cast/svelte/{name}.html")
@@ -192,6 +242,39 @@ def test_the_one_inline_script_matches_the_published_hash(client, podcast):
     script = one(r"<script data-sv-script>(.*?)</script>", html)
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     assert COLOR_SCHEME_SCRIPT_HASH == f"'sha256-{digest}'"
+
+
+@pytest.mark.parametrize(("language", "button"), [("de", "Abonnieren"), ("en", "Subscribe")])
+def test_the_newsletter_form_names_its_language(client, episode, language, button):
+    newsletter = pytest.importorskip("cast.models.newsletter")
+    feeds = reverse("cast:feed_detail", args=[episode.blog.slug])
+    assert "cast-newsletter-form" not in get(client, feeds)
+    settings = newsletter.NewsletterSettings.for_site(episode.blog.get_site())
+    settings.enabled, settings.language = True, language
+    settings.save()
+
+    form = one(r'<div lang="(\w+)">\s*(<form class="cast-newsletter-form".*?</form>)', get(client, feeds))
+    assert form[0] == language and button in form[1]
+
+
+@pytest.mark.parametrize(
+    ("value", "is_safe"),
+    [
+        ("https://example.com/@me", True),
+        ("/contact/", True),
+        ("//example.com/", False),
+        ("javascript:alert(1)", False),
+        ("https:///path", False),
+        ("https://[broken/", False),
+        ("https://example.com/a b", False),
+        ("/\\example.com", False),
+        ("mailto:a@example.com", False),
+        (None, False),
+    ],
+)
+def test_only_safe_addresses_become_links(value, is_safe):
+    assert safe_link(value) == (value if is_safe else "")
+    assert safe_link("mailto:a@example.com", allow_mailto=True) == "mailto:a@example.com"
 
 
 def test_newsletter_pages_are_never_indexed():
@@ -215,6 +298,8 @@ def test_german_pages(client, episode, settings):
     assert "Kapitel" in html
     texts = json.loads(one(r'<script id="sv-texts"[^>]*>(.*?)</script>', html))
     assert texts["Follow playback"]
+    with translation.override("de"):
+        assert "„Überblick“</a>" in get(client, episode.blog.url, search="Überblick")
 
 
 def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):

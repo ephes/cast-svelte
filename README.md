@@ -99,6 +99,9 @@ just js-build          # commit the result in cast_svelte/static/cast_svelte/
 just check             # lint, types, catalog and all tests
 ```
 
+`just check` runs the Python tests twice: with the released django-cast of the lockfile and, through `just test-develop`,
+with its current `develop` branch, which some tests need. The tests of the scripts are in `tests/js`.
+
 German texts live in `cast_svelte/locale`; `just messages` updates the catalog.
 
 ## License

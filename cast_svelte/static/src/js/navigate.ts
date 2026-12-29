@@ -12,8 +12,8 @@ import { growFrom, whenDone } from "./grow";
 interface Navigation {
   /** Whether links should keep the page alive right now. */
   isActive: () => boolean;
-  /** Called after the content was replaced. */
-  onPage: () => void;
+  /** Called after the content was replaced, by a link or by going back or forward. */
+  onPage: (isHistory: boolean) => void;
   /** Leave the page the usual way; replaced in tests. */
   leave?: (url: string) => void;
 }
@@ -25,6 +25,26 @@ const HEAD = "link[rel=canonical], link[rel=alternate], meta[name], meta[propert
 const PATIENCE_MS = 8000;
 
 let request: AbortController | undefined;
+
+/**
+ * Where the reader left each entry of the history. Only the state of the current entry can be changed,
+ * and going back or forward has already left the entry whose place is to be kept.
+ */
+const places = new Map<string, number>();
+/** The entry whose page is in the document, and how far it is scrolled. */
+let shownEntry = "";
+let shownPlace = 0;
+/** Back or forward changed the address, but the page of that entry is not here yet. */
+let isTraveling = false;
+
+/** The name of the current entry of the history, given to it when it has none. */
+function nameEntry(): string {
+  const { svEntry } = (history.state ?? {}) as { svEntry?: string };
+  if (svEntry) return svEntry;
+  const entry = Math.random().toString(36).slice(2);
+  history.replaceState({ ...history.state, svEntry: entry }, "");
+  return entry;
+}
 
 export function linkTarget(event: MouseEvent): URL | undefined {
   if (event.defaultPrevented || event.button !== 0) return;
@@ -105,16 +125,25 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
     return;
   }
   if (!isHistory) {
-    history.replaceState({ ...history.state, svScroll: scrollY }, "");
+    if (!isTraveling) {
+      places.set(nameEntry(), scrollY);
+      // The state also survives a reload.
+      history.replaceState({ ...history.state, svScroll: scrollY }, "");
+    }
     history.pushState({ svScroll: 0 }, "", address);
   }
   const show = () => {
+    // A view transition begins a moment later, and the reader can have gone back meanwhile.
+    if (current !== request) return;
     showPage(page);
-    navigation.onPage();
+    navigation.onPage(isHistory);
     const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
     if (isHistory) scrollTo({ top: position, behavior: "instant" });
     else if (target) target.scrollIntoView({ behavior: "instant" });
     else scrollTo({ top: 0, behavior: "instant" });
+    isTraveling = false;
+    shownEntry = nameEntry();
+    shownPlace = scrollY;
   };
   if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     growFrom(url.href);
@@ -127,12 +156,21 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
     await transition.updateCallbackDone;
   } else show();
   // Screen readers announce the new page, and the keyboard continues at its start.
-  if (!isHistory) document.querySelector<HTMLElement>("#sv-main")?.focus({ preventScroll: true });
+  if (!isHistory && current === request) document.querySelector<HTMLElement>("#sv-main")?.focus({ preventScroll: true });
 }
 
 export function setUpNavigation(navigation: Navigation): void {
   let shown = location.pathname + location.search;
-  const track = { ...navigation, onPage: () => ((shown = location.pathname + location.search), navigation.onPage()) };
+  const track = {
+    ...navigation,
+    onPage: (isHistory: boolean) => {
+      shown = location.pathname + location.search;
+      navigation.onPage(isHistory);
+    },
+  };
+  shownEntry = nameEntry();
+  shownPlace = scrollY;
+  document.addEventListener("scroll", () => (shownPlace = scrollY), { passive: true });
   document.addEventListener("click", (event) => {
     if (!navigation.isActive()) return;
     const url = linkTarget(event);
@@ -145,9 +183,14 @@ export function setUpNavigation(navigation: Navigation): void {
       // Back and then forward again: the page in between is no longer wanted.
       request?.abort();
       request = undefined;
+      isTraveling = false;
+      shownEntry = nameEntry();
       return;
     }
-    const position = (event.state as { svScroll?: number } | null)?.svScroll ?? 0;
+    if (!isTraveling) places.set(shownEntry, shownPlace);
+    isTraveling = true;
+    const state = event.state as { svEntry?: string; svScroll?: number } | null;
+    const position = places.get(state?.svEntry ?? "") ?? state?.svScroll ?? 0;
     // The page of this entry is no longer in the document, also after the episode was closed.
     void open(new URL(location.href), track, position, new URL(shown, location.href).href);
   });

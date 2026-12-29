@@ -1,4 +1,4 @@
-import { growFrom } from "../js/grow";
+import { growFrom } from "../../cast_svelte/static/src/js/grow";
 
 test("names only the visible mobile of the followed post", () => {
   document.body.innerHTML = `<div data-sv-grow="http://other.example/show/one/"></div><div data-sv-grow="/show/two/"></div>`;

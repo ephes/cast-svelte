@@ -25,7 +25,7 @@
     {% include "./_feed.html" with feed_name="Blog" rss=blog_feed_url atom=blog_atom_feed_url %}
   {% elif way.id == "follow" %}
     <ul class="sv-links">
-      {% for link in options.follow %}<li><a href="{{ link.url }}"{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.label }}</a></li>{% endfor %}
+      {% for link in options.follow %}<li><a href="{% svelte_link link.url %}"{% if link.rel %} rel="{{ link.rel }}"{% endif %}>{{ link.label }}</a></li>{% endfor %}
     </ul>
   {% endif %}
 </section>

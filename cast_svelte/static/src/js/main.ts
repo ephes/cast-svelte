@@ -22,7 +22,7 @@ function find(selector: string): HTMLElement | null {
 }
 
 /** Everything that belongs to the content of a page, after loading and after each page change. */
-async function setUpPage(): Promise<void> {
+async function setUpPage(isHistory = false): Promise<void> {
   showAppearance();
   for (const button of document.querySelectorAll<HTMLElement>("[data-sv-copy]")) button.hidden = false;
   const sections = find("[data-sv-sections]");
@@ -31,7 +31,7 @@ async function setUpPage(): Promise<void> {
   if (!hasAudio && !islands) return;
   const { mountIslands, openMoment } = await loadIslands();
   mountIslands();
-  openMoment();
+  openMoment(isHistory);
 }
 
 function openTranscript(details: HTMLDetailsElement): void {
@@ -139,14 +139,14 @@ setUpAppearance();
 setUpGrowing();
 setUpNavigation({
   isActive: () => !!islands?.isPlaying(),
-  onPage: () => {
+  onPage: (isHistory) => {
     islands?.unmountIslands();
     closeLightbox?.();
     stopSections?.();
     stopSections = undefined;
     removeSuggestions?.();
     removeSuggestions = undefined;
-    void setUpPage();
+    void setUpPage(isHistory);
   },
 });
 void setUpPage();

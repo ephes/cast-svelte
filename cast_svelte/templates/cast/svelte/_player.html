@@ -42,7 +42,7 @@
         <div data-sv-transcript="{{ audio.pk }}">
           {# This address belongs to the audio of the episode, not to another one in its text. #}
           {% if is_main and episode_transcript_url %}
-            <a href="{{ episode_transcript_url }}">{% translate "Open the transcript as a page" context "cast-svelte" %}</a>
+            <a href="{% svelte_link episode_transcript_url %}">{% translate "Open the transcript as a page" context "cast-svelte" %}</a>
           {% endif %}
         </div>
       </details>

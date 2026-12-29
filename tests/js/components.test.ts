@@ -1,9 +1,11 @@
 import { flushSync, mount, tick, unmount } from "svelte";
-import { player } from "../js/audio.svelte";
-import { mountIslands, playFrom, unmountIslands } from "../js/islands.svelte";
-import { closeLightbox, openLightbox } from "../js/lightbox";
-import { suggestTitles } from "../js/suggestions";
-import Transcript from "../js/Transcript.svelte";
+import { player } from "../../cast_svelte/static/src/js/audio.svelte";
+import { mountIslands, playFrom, unmountIslands } from "../../cast_svelte/static/src/js/islands.svelte";
+import Bar from "../../cast_svelte/static/src/js/Bar.svelte";
+import { keepPreview } from "../../cast_svelte/static/src/js/preview";
+import { closeLightbox, openLightbox } from "../../cast_svelte/static/src/js/lightbox";
+import { suggestTitles } from "../../cast_svelte/static/src/js/suggestions";
+import Transcript from "../../cast_svelte/static/src/js/Transcript.svelte";
 import { episode, fakeMedia } from "./setup";
 
 beforeEach(() => {
@@ -113,6 +115,47 @@ test("suggests titles and opens them with the keyboard", async () => {
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
   expect(open).toHaveBeenCalled();
   remove();
+});
+
+test("suggested titles and the bar stay in the previewed theme", async () => {
+  document.body.dataset.svPage = "svelte";
+  history.replaceState(null, "", "/show/?theme=svelte");
+  expect(keepPreview("/show/one/?a=b#c")).toBe("http://localhost:3000/show/one/?a=b&theme=svelte#c");
+  expect(keepPreview("https://example.com/")).toBe("https://example.com/");
+  const suggestions = [{ id: 1, title: "Fractions", url: "/fractions/", visible_date: "2026-01-02T10:00:00Z" }];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ suggestions })));
+  document.body.innerHTML = "<form><span><input type=search></span></form>";
+  const input = document.querySelector("input")!;
+  const remove = suggestTitles(input, "/suggest/");
+  const bar = mount(Bar, { target: document.body });
+  player.play(episode);
+  flushSync();
+  input.value = "fr";
+  input.dispatchEvent(new Event("input"));
+  await vi.waitFor(() => expect(document.querySelector("[role=option] a")).not.toBeNull());
+  const links = [...document.querySelectorAll("[role=option] a, .sv-bar__title")].map((link) => link.getAttribute("href"));
+  expect(links).toEqual(Array(2).fill("http://localhost:3000/fractions/?theme=svelte"));
+  history.replaceState(null, "", "/show/");
+  expect(keepPreview("/show/one/")).toBe("/show/one/");
+  remove();
+  await unmount(bar);
+});
+
+test("a copied link names the moment", async () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  document.body.innerHTML = `<script type="application/json" id="sv-audio-7">${JSON.stringify(episode)}</script><div data-sv-player="7"></div>`;
+  mountIslands();
+  flushSync();
+  const button = document.querySelector<HTMLButtonElement>(".sv-tool--text")!;
+  button.click();
+  playFrom("7", 130.6);
+  flushSync();
+  button.click();
+  const address = "http://localhost:3000/fractions/";
+  expect(writeText.mock.calls).toEqual([[address], [`${address}?t=130`]]);
+  await vi.waitFor(() => expect(button.textContent).toBe("Link copied"));
+  vi.unstubAllGlobals();
 });
 
 test("the controls continue where the listener stopped after the bar was closed", () => {

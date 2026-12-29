@@ -1,0 +1,1 @@
+function e(e){let t=new URLSearchParams(location.search),n=t.get(`template_base_dir`)||t.get(`theme`),r=new URL(e,location.href);return!n||n!==document.body.dataset.svPage||r.origin!==location.origin?e:(r.searchParams.has(`theme`)||r.searchParams.set(`theme`,n),r.href)}export{e as t};

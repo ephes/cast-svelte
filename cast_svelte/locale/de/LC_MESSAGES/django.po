@@ -19,6 +19,12 @@ msgctxt "cast-svelte"
 msgid "Open the image"
 msgstr "Bild öffnen"
 
+#: facets.py
+#, python-format
+msgctxt "cast-svelte"
+msgid "“%(search)s”"
+msgstr "„%(search)s“"
+
 #: subscribe.py
 msgctxt "cast-svelte"
 msgid "Email"

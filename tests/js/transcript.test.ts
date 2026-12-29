@@ -1,4 +1,4 @@
-import { loadCues, turnsOf } from "../js/transcript";
+import { loadCues, turnsOf } from "../../cast_svelte/static/src/js/transcript";
 
 const cue = (start: number, speaker: string, text = "Text") => ({ start, end: start + 1, speaker, text });
 

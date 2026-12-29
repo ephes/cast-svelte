@@ -11,10 +11,13 @@
 - Svelte 5 components for the audio player, the transcript that follows playback, the picture view and search
   suggestions.
 - An opened transcript keeps its place while its text loads, so the page below does not move.
-- Episodes keep playing across pages.
+- Episodes keep playing across pages, and going back or forward returns to where the reader was.
+- A link to a moment (`?t=754`) also works while an episode is loaded: it moves that one, or waits in another one.
+- A preview with `?theme=svelte` keeps the theme on every link between the pages of the site.
 - The main script runs once also where Django hashes the names of static files.
 - The player names the chapter that plays, next to the yellow leaf it has in the mobile.
 - While the position is dragged, time, chapter, mobile and transcript follow the finger.
 - On the page of a post, posters of videos and the picture its text begins with are small copies from the site itself, if
   django-cast 0.2.71 is installed and its URLs are included.
+- Videos and embedded pages in a text load when the reader comes near, unless the text begins with the video.
 - Light and dark, English and German.

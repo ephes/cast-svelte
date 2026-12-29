@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Titles that match what the reader types, below the search field of the page. */
   import { untrack } from "svelte";
+  import { keepPreview } from "./preview";
   import { t } from "./texts";
 
   interface Suggestion {
@@ -101,7 +102,7 @@
 <ul class="sv-suggestions" id={listId} role="listbox" aria-label={t("Matching titles")} hidden={!shown} bind:this={list}>
   {#each found as suggestion, index (suggestion.id)}
     <li id="{listId}-{index}" role="option" aria-selected={index === active}>
-      <a href={suggestion.url} tabindex="-1">
+      <a href={keepPreview(suggestion.url)} tabindex="-1">
         <span>{suggestion.title}</span>
         <time datetime={suggestion.visible_date}>{dates.format(new Date(suggestion.visible_date))}</time>
       </a>

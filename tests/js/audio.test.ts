@@ -1,4 +1,4 @@
-import { chapterAt, player, playLabel, savedPosition } from "../js/audio.svelte";
+import { chapterAt, player, playLabel, savedPosition } from "../../cast_svelte/static/src/js/audio.svelte";
 import { episode, fakeMedia } from "./setup";
 
 beforeEach(() => {
@@ -77,10 +77,34 @@ test("each episode starts at its own position after another one failed", () => {
 test("a link to a moment does not replace the remembered position until it plays", () => {
   player.play(episode, 300);
   player.close();
-  player.prepare(episode, 60);
+  player.open(episode, 60);
   window.dispatchEvent(new Event("pagehide"));
   expect(savedPosition(7)).toBe(300);
   player.play(episode);
   player.pause();
   expect(savedPosition(7)).toBe(60);
+});
+
+test("a link to a moment moves the loaded episode, and waits in another one until that one plays", () => {
+  const other = { ...episode, audioId: 8 };
+  player.play(episode, 300);
+  player.open(episode, 60);
+  expect([player.time, player.playing]).toEqual([60, true]);
+  player.open(other, 90);
+  expect([player.episode?.audioId, player.time, player.startOf(other)]).toEqual([7, 60, 90]);
+  player.play(other);
+  expect([player.episode?.audioId, player.time]).toEqual([8, 90]);
+  // The link counts once. After that the listener continues where they stopped.
+  player.seek(200);
+  player.close();
+  expect(player.startOf(other)).toBe(200);
+});
+
+test("keeps the playback speed for the next visit", async () => {
+  player.play(episode);
+  player.changeRate();
+  expect(player.rate).toBe(1.25);
+  vi.resetModules();
+  const { player: next } = await import("../../cast_svelte/static/src/js/audio.svelte");
+  expect(next.rate).toBe(1.25);
 });

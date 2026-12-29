@@ -1,4 +1,4 @@
-import { setUpAppearance, showAppearance } from "../js/appearance";
+import { setUpAppearance, showAppearance } from "../../cast_svelte/static/src/js/appearance";
 
 test("shows, saves and applies the choice", () => {
   localStorage.setItem("cast-color-scheme", "dark");

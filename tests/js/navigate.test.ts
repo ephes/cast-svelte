@@ -1,4 +1,4 @@
-import { setUpNavigation } from "../js/navigate";
+import { setUpNavigation } from "../../cast_svelte/static/src/js/navigate";
 
 const page = (name: string, extra = "", theme = "svelte") => `<!doctype html><html lang="de"><head><title>${name}</title>
   <link rel="canonical" href="/${name}/">${extra}</head><body data-sv-page="${theme}">
@@ -86,4 +86,60 @@ test("back and forward again before the answer arrives changes nothing", async (
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(document.title).toBe("next");
   expect(onPage).not.toHaveBeenCalled();
+});
+
+test("the keyboard continues at the start of the new page", async () => {
+  answer(page("next"));
+  click("a");
+  await vi.waitFor(() => expect(document.activeElement?.id).toBe("sv-main"));
+  expect(document.title).toBe("next");
+});
+
+test("back and forward return to where the reader was on each page", async () => {
+  const scrollTo_ = vi.mocked(scrollTo);
+  const readAt = (top: number) => {
+    vi.stubGlobal("scrollY", top);
+    document.dispatchEvent(new Event("scroll"));
+  };
+  answer(page("next"));
+  readAt(400);
+  click("a");
+  await vi.waitFor(() => expect(document.title).toBe("next"));
+  expect(scrollTo_).toHaveBeenLastCalledWith({ top: 0, behavior: "instant" });
+  readAt(700);
+  answer(page("first"));
+  history.back();
+  // The browser scrolls the old page before the new one is here.
+  window.addEventListener("popstate", () => readAt(55), { once: true });
+  await vi.waitFor(() => expect(document.title).toBe("first"));
+  expect(scrollTo_).toHaveBeenLastCalledWith({ top: 400, behavior: "instant" });
+  expect(onPage.mock.calls).toEqual([[false], [true]]);
+  answer(page("next"));
+  history.forward();
+  await vi.waitFor(() => expect(document.title).toBe("next"));
+  expect(scrollTo_).toHaveBeenLastCalledWith({ top: 700, behavior: "instant" });
+});
+
+test("a page whose transition has not begun yet is dropped when the reader goes back", async () => {
+  answer(page("next"));
+  click("a");
+  await vi.waitFor(() => expect(document.title).toBe("next"));
+  onPage.mockClear();
+  let begin = () => {};
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  document.startViewTransition = ((update: () => void) => {
+    const updateCallbackDone = new Promise<void>((resolve) => (begin = () => resolve(update())));
+    return { updateCallbackDone, ready: updateCallbackDone, finished: updateCallbackDone };
+  }) as unknown as typeof document.startViewTransition;
+  answer(page("third"));
+  document.querySelector("a")!.setAttribute("href", "/third/");
+  click("a");
+  await vi.waitFor(() => expect(location.pathname).toBe("/third/"));
+  history.back();
+  await vi.waitFor(() => expect(location.pathname).toBe("/next/"));
+  begin();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(document.title).toBe("next");
+  expect(onPage).not.toHaveBeenCalled();
+  delete (document as Partial<Document>).startViewTransition;
 });

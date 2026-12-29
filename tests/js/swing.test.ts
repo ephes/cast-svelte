@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { pull, stopSwinging } from "../js/swing.svelte";
+import { pull, stopSwinging } from "../../cast_svelte/static/src/js/swing.svelte";
 
 const mobile = `<svg class="sv-mobile"><g class="w" id="top"><a id="left"></a><g><g class="w" id="below"><a id="right"></a></g></g></g></svg>`;
 const angle = (id: string) => Number(document.getElementById(id)!.getAttribute("transform")?.slice(7, -1) ?? 0);

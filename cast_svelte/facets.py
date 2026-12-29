@@ -8,6 +8,7 @@ from typing import Any
 from cast.filters import parse_date_facets
 from django.http import QueryDict
 from django.utils.formats import date_format
+from django.utils.translation import pgettext
 
 
 def facet_url(params: QueryDict, name: str, value: str) -> str:
@@ -65,7 +66,8 @@ def active_filters(filterset: Any, params: QueryDict) -> list[dict[str, str]]:
     fields = filterset.form.fields
     active = []
     if (search := params.get("search", "").strip()) and "search" in fields:
-        active.append({"name": f"“{search}”", "url": facet_url(params, "search", "")})
+        name = pgettext("cast-svelte", "“%(search)s”") % {"search": search}
+        active.append({"name": name, "url": facet_url(params, "search", "")})
     for name in ("category_facets", "tag_facets"):
         if value := params.get(name):
             names = {slug: label for slug, label, _ in counted_choices(filterset, name)}

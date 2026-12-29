@@ -24,7 +24,7 @@
       <section class="sv-turn">
         <p class="sv-turn__head">
           {% if turn.speaker %}<strong>{{ turn.speaker }}</strong>{% endif %}
-          {% if episode_address %}<a href="{{ episode_address }}?t={{ turn.start|svelte_seconds }}">{{ turn.start|svelte_timestamp }}</a>{% else %}<span>{{ turn.start|svelte_timestamp }}</span>{% endif %}
+          {% if episode_address %}<a href="{% svelte_moment turn.start|svelte_seconds episode_address %}">{{ turn.start|svelte_timestamp }}</a>{% else %}<span>{{ turn.start|svelte_timestamp }}</span>{% endif %}
         </p>
         <p>{% for segment in turn.segments %}{{ segment.text }} {% endfor %}</p>
       </section>

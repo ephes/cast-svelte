@@ -26,12 +26,39 @@ def test_a_gallery_offers_pictures_that_are_large_enough():
     assert 'srcset="small.jpg 1w"' in render_to_string("cast/svelte/gallery.html", {"gallery_entries": [entry]})
 
 
+def test_both_layouts_of_a_gallery_are_the_same():
+    image = {"thumbnail": {"src": {"jpeg": "small.jpg"}}, "modal": {"srcset": {"avif": "large.avif 900w"}}}
+    context = {"gallery_entries": [{"image": image, "caption": "A cat"}]}
+    html = render_to_string("cast/svelte/gallery_htmx.html", context)
+    assert "large.avif 900w" in html
+    assert html.strip() == render_to_string("cast/svelte/gallery.html", context).strip()
+
+
 def test_only_a_visible_first_image_loads_at_once():
     html = '<p>Text</p><img src="a.jpg" sizes="100vw" loading="lazy"><img src="b.jpg">'
     first, second = body(html, first_image_is_visible=True).split("<img")[1:]
     assert 'fetchpriority="high"' in first and "lazy" not in first and "42rem" in first
     assert 'loading="lazy"' in second
     assert "fetchpriority" not in body(f"<p>{'word ' * 100}</p>{html}", first_image_is_visible=True)
+
+
+def test_videos_and_embedded_pages_load_while_scrolling():
+    video, frame = (
+        '<video controls poster="a.webp"><source src="a.mp4"></video>',
+        '<iframe src="https://example.com/">',
+    )
+    late_video, late_frame = (tag.replace(" ", ' loading="lazy" ', 1) for tag in (video, frame))
+    text, image = f"<p>{'word ' * 100}</p>", '<img src="a.jpg">'
+    # Only a video that the text begins with loads at once, and an image after it does not.
+    assert body(video + video + image, first_image_is_visible=True).startswith(video + late_video + "<img loading")
+    assert body(image + video, first_image_is_visible=True).endswith(late_video)
+    assert body(text + video, first_image_is_visible=True) == text + late_video
+    assert body(video) == late_video
+    assert body(frame, first_image_is_visible=True) == late_frame
+    # An embedded page is not counted: the image after it is still the first one.
+    assert "fetchpriority" in body(frame + image, first_image_is_visible=True)
+    for tag in ('<video loading="eager">', '<iframe loading="eager" src="https://example.com/">'):
+        assert body(tag) == tag
 
 
 def test_a_link_around_an_image_without_a_description_gets_a_name():

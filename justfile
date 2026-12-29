@@ -37,6 +37,10 @@ lint:
 test:
     uv run pytest
 
+# Run the Python tests with the current state of django-cast, which has more than its last release (needs a network)
+test-develop:
+    uv run --isolated --refresh-package django-cast --with "django-cast @ git+https://github.com/ephes/django-cast@develop" pytest
+
 # Regenerate the German catalog (django.po) and compile django.mo; commit both (needs GNU gettext)
 messages:
     uv run python scripts/messages.py
@@ -45,8 +49,8 @@ messages:
 check-messages:
     uv run python scripts/messages.py --check
 
-# All checks: lint, types, catalog, JavaScript and Python tests
-check: lint js-typecheck check-messages js-test test
+# All checks: lint, types, catalog, JavaScript tests, and Python tests with both states of django-cast
+check: lint js-typecheck check-messages js-test test test-develop
 
 # Create the example database and fill it with a synthetic podcast (needs ffmpeg)
 example-seed:
