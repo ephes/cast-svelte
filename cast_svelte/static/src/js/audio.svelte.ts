@@ -91,6 +91,8 @@ class Player {
   #savedAt = 0;
   /** Whether the listener played or moved the episode. A link to a moment alone is no progress. */
   #moved = false;
+  /** Whether a link asked the loaded episode to begin at its start. This counts once the listener plays it. */
+  #fromStart = false;
 
   constructor() {
     const rate = readSaved().rate;
@@ -122,7 +124,8 @@ class Player {
     else if (this.failed) this.#load(episode, at ?? this.time);
     else if (at !== undefined) this.seek(at);
     this.#moved = true;
-    if (at !== undefined) this.#remember(true);
+    if (at !== undefined || this.#fromStart) this.#remember(true);
+    this.#fromStart = false;
     const audio = this.#element();
     this.failed = false;
     this.loading = audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
@@ -138,9 +141,15 @@ class Player {
 
   /** A link asks for a moment of the episode. It never starts playback, and another loaded episode goes on. */
   open(episode: Episode, at: number): void {
-    if (this.isCurrent(episode)) this.seek(at);
-    else if (this.episode) this.linked = { audioId: episode.audioId, time: at };
-    else this.#load(episode, at);
+    if (this.isCurrent(episode)) {
+      if (this.playing || this.loading) return this.seek(at);
+      this.#moveTo(at);
+      this.#moved = false;
+      this.#fromStart = at < 1;
+    } else {
+      this.linked = { audioId: episode.audioId, time: at };
+      if (!this.episode) this.#load(episode);
+    }
   }
 
   pause(): void {
@@ -161,14 +170,18 @@ class Player {
   }
 
   seek(time: number): void {
+    this.#moveTo(time);
+    this.#moved = true;
+    this.#remember(true);
+  }
+
+  #moveTo(time: number): void {
     const target = Math.min(Math.max(0, time), this.duration || Infinity);
     this.time = target;
-    this.#moved = true;
     const audio = this.#audio;
     // After a failure only the next try knows the whole file again.
     if (audio && !this.failed && audio.readyState >= HTMLMediaElement.HAVE_METADATA) audio.currentTime = target;
     else this.#startAt = target;
-    this.#remember(true);
   }
 
   skip(seconds: number): void {
@@ -193,7 +206,9 @@ class Player {
   #load(episode: Episode, at?: number): void {
     this.#remember();
     this.#moved = false;
+    if (!this.isCurrent(episode)) this.#fromStart = false;
     if (this.linked?.audioId === episode.audioId) {
+      this.#fromStart = this.linked.time < 1;
       at ??= this.linked.time;
       this.linked = undefined;
     }

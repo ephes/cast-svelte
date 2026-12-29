@@ -14,7 +14,8 @@
 - Episodes keep playing across pages, and going back or forward returns to where the reader was.
 - A link to a moment (`?t=754`) also works while an episode is loaded: it moves that one, or waits in another one.
 - A link copied from a further audio in the text names it (`?t=754&audio=8`), as do its chapters and its transcript. Without
-  a name, the link means the main audio of the page. Before, it always opened the first player at that moment.
+  a name, the link means the main audio of the page. Before, it always opened the first player at that moment. A link
+  to its start says so too (`?t=0&audio=8`).
 - A search during playback no longer stops the episode.
 - While a slow page is on its way during playback, the old one is dimmed. Before, a tap seemed to do nothing.
 - The play button of the running episode in a list shows a pause sign.
@@ -23,8 +24,9 @@
 - Captions in the picture view stay clear of the buttons beside them on phones.
 - Long names in the head of a page are divided at a syllable on phones.
 - The title in the bar leads back to the player on the page of the episode. It loaded the page again before, and a comment
-  that was being written was lost.
-- A jump to the start of an episode counts, also when the player is closed right after it.
+  that was being written was lost. A page that was still on its way no longer replaces that page afterwards.
+- A jump to the start of an episode counts, also when the player is closed right after it. So does a link to the start
+  (`?t=0`), once the listener plays the episode. Opening the link alone keeps the remembered position.
 - Enter searches again after the text of a chosen suggestion was changed.
 - A chosen month without a match, for example together with a search, shows an empty list and no longer an error page.
 - A preview with `?theme=svelte` keeps the theme on every link between the pages of the site.

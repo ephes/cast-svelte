@@ -140,17 +140,17 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
     else leave(url.href);
     return;
   }
-  if (!isHistory) {
-    if (!isTraveling) {
-      places.set(nameEntry(), scrollY);
-      // The state also survives a reload.
-      history.replaceState({ ...history.state, svScroll: scrollY }, "");
-    }
-    history.pushState({ svScroll: 0 }, "", address);
-  }
   const show = () => {
-    // A view transition begins a moment later, and the reader can have gone back meanwhile.
+    // A view transition begins a moment later, and the reader can have gone back or decided to stay meanwhile.
     if (current !== request) return;
+    if (!isHistory) {
+      if (!isTraveling) {
+        places.set(nameEntry(), scrollY);
+        // The state also survives a reload.
+        history.replaceState({ ...history.state, svScroll: scrollY }, "");
+      }
+      history.pushState({ svScroll: 0 }, "", address);
+    }
     showPage(page);
     navigation.onPage(isHistory);
     const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
@@ -175,6 +175,15 @@ async function open(url: URL, navigation: Navigation, position?: number, from = 
   if (!isHistory && current === request) document.querySelector<HTMLElement>("#sv-main")?.focus({ preventScroll: true });
 }
 
+/** The page in the document is the one the reader wants: a page on its way is no longer wanted. */
+function stay(): void {
+  request?.abort();
+  request = undefined;
+  showWaiting(false);
+  isTraveling = false;
+  shownEntry = nameEntry();
+}
+
 export function setUpNavigation(navigation: Navigation): void {
   let shown = location.pathname + location.search;
   const track = {
@@ -193,19 +202,19 @@ export function setUpNavigation(navigation: Navigation): void {
     void open(url, track);
   };
   document.addEventListener("click", (event) => {
-    if (navigation.isActive()) follow(event, linkTarget(event));
+    if (!navigation.isActive()) return;
+    // On the page of the episode the title in the bar led back to the player.
+    const isBarTitle = event.target instanceof Element && event.target.closest(".sv-bar__title");
+    if (isBarTitle && event.defaultPrevented) stay();
+    else follow(event, linkTarget(event));
   });
   document.addEventListener("submit", (event) => {
     if (navigation.isActive()) follow(event, searchTarget(event));
   });
   window.addEventListener("popstate", (event) => {
     if (shown === location.pathname + location.search) {
-      // Back and then forward again: the page in between is no longer wanted.
-      request?.abort();
-      request = undefined;
-      showWaiting(false);
-      isTraveling = false;
-      shownEntry = nameEntry();
+      // Back and then forward again.
+      stay();
       return;
     }
     if (!isTraveling) places.set(shownEntry, shownPlace);

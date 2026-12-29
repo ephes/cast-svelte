@@ -45,10 +45,82 @@ test("a jump to the start counts, also right before the player is closed", () =>
 test("a time of zero that nobody chose keeps the remembered position", () => {
   player.play(episode, 130);
   player.close();
-  player.open(episode, 0);
   player.play(episode);
+  const audio = vi.mocked(HTMLMediaElement.prototype.play).mock.contexts.at(-1) as HTMLAudioElement;
+  audio.currentTime = 0;
+  for (const name of ["loadedmetadata", "timeupdate"]) audio.dispatchEvent(new Event(name));
+  audio.currentTime = 0;
+  audio.dispatchEvent(new Event("timeupdate"));
+  expect(player.time).toBe(0);
   player.pause();
+  player.close();
   expect(savedPosition(7)).toBe(130);
+});
+
+describe("a link to the start", () => {
+  const other = { ...episode, audioId: 8 };
+  beforeEach(() => {
+    player.play(episode, 130);
+    player.close();
+  });
+
+  test("keeps the remembered position until the listener plays", () => {
+    player.open(episode, 0);
+    window.dispatchEvent(new Event("pagehide"));
+    player.close();
+    expect(savedPosition(7)).toBe(130);
+    // The link is over with that.
+    player.play(episode);
+    expect(player.time).toBe(130);
+  });
+
+  test("counts once the listener plays, also right before the player is closed", () => {
+    player.open(episode, 0);
+    player.play(episode);
+    player.close();
+    expect(savedPosition(7)).toBe(0);
+  });
+
+  test("counts for the episode it waited in while another one was loaded", () => {
+    player.play(other, 40);
+    player.open(episode, 0);
+    expect(savedPosition(7)).toBe(130);
+    player.play(episode);
+    player.close();
+    expect([savedPosition(7), savedPosition(8)]).toEqual([0, 40]);
+  });
+
+  test("counts for the next try after the audio could not be loaded", () => {
+    player.open(episode, 0);
+    player.failed = true;
+    player.play(episode);
+    player.close();
+    expect(savedPosition(7)).toBe(0);
+  });
+
+  test("keeps the remembered position also while the episode is loaded and paused", () => {
+    player.play(episode);
+    player.pause();
+    player.open(episode, 0);
+    expect([player.time, savedPosition(7)]).toEqual([0, 130]);
+    player.close();
+    expect(savedPosition(7)).toBe(130);
+    player.play(episode);
+    player.pause();
+    player.open(episode, 0);
+    player.play(episode);
+    player.close();
+    expect(savedPosition(7)).toBe(0);
+  });
+
+  test("says nothing about another episode", () => {
+    player.play(other, 40);
+    player.close();
+    player.open(episode, 0);
+    player.play(other);
+    player.close();
+    expect([savedPosition(7), savedPosition(8)]).toEqual([130, 40]);
+  });
 });
 
 test("starts a finished episode again", () => {

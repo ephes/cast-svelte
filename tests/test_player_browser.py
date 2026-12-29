@@ -245,6 +245,37 @@ def test_the_title_in_the_bar_leads_back_to_the_player_and_keeps_a_comment(site_
     assert not page.evaluate("audio.paused")
 
 
+def test_the_title_in_the_bar_counts_more_than_a_page_on_its_way(site_page):
+    page = site_page
+    page.goto(page.site.url + page.site.episode)
+    page.locator(".sv-player").first.get_by_role("button", name=re.compile("^Play ")).click()
+    page.wait_for_function("window.audio.currentTime > 0", timeout=30000)
+    comment = page.locator("#comments textarea").first
+    comment.click()
+    comment.fill("A draft")
+    # The answer arrives when the test says so, also after the request was given up.
+    page.evaluate(
+        """() => {
+            const answered = new Promise((resolve) => (window.answer = resolve));
+            window.fetch = async () => {
+                await answered;
+                return new Response(document.documentElement.outerHTML, { headers: { "Content-Type": "text/html" } });
+            };
+        }"""
+    )
+    page.locator(f"#sv-header a[href*='{page.site.list}']").first.evaluate("link => link.click()")
+    expect(page.locator("#sv-main")).to_have_attribute("aria-busy", "true")
+    page.locator(".sv-bar__title").click()
+    expect(page.locator("#sv-main")).to_have_attribute("aria-busy", "false")
+    page.evaluate("window.answer()")
+    page.wait_for_timeout(500)
+
+    expect(page.locator(".sv-player .sv-play").first).to_be_focused()
+    expect(comment).to_have_value("A draft")
+    assert page.url == page.site.url + page.site.episode
+    assert not page.evaluate("audio.paused")
+
+
 def test_playback_goes_on_during_a_search(site_page):
     page = site_page
     page.goto(page.site.url + page.site.list)
@@ -278,6 +309,35 @@ def test_a_link_to_a_moment_of_a_further_audio_opens_that_one(site_page):
     page.goto(link)
     expect(extra.locator(".sv-player__times span").first).to_have_text(re.compile(r"1:2\d"))
     expect(main.locator(".sv-player__times span").first).to_have_text("0:00")
+
+
+def test_a_shared_start_names_the_further_audio_and_counts_once_it_plays(site_page):
+    page = site_page
+    page.add_init_script("navigator.clipboard.writeText = async (text) => { window.copied = text; };")
+    page.goto(page.site.url + page.site.episode)
+    main, extra = page.locator(".sv-player").all()
+    extra.get_by_role("button", name="Copy link to this moment").click()
+    link = page.evaluate("window.copied")
+    assert link == f"{page.site.url}{page.site.episode}?t=0&audio={page.site.extra}"
+
+    remembered = {"positions": [[page.site.extra, 130]]}
+    page.evaluate("saved => localStorage.setItem('cast-svelte:player', JSON.stringify(saved))", remembered)
+    shown = extra.locator(".sv-player__times span").first
+    page.goto("about:blank")
+    page.goto(link)
+    expect(shown).to_have_text("0:00")
+    # Opening the link alone is no progress.
+    page.goto(page.site.url + page.site.episode)
+    expect(shown).to_have_text("2:10")
+    page.goto(link)
+    expect(shown).to_have_text("0:00")
+    play = extra.locator(".sv-play")
+    play.click()
+    expect(play).to_have_attribute("aria-label", re.compile("^Pause "))
+    play.click()
+    page.goto(page.site.url + page.site.episode)
+    expect(extra.get_by_role("button", name="Copy link to this moment")).to_be_visible()
+    expect(shown).to_have_text(re.compile(r"0:0\d"))
 
 
 def test_enter_searches_after_the_text_of_a_suggestion_was_shortened(site_page):

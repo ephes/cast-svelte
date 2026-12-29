@@ -24,6 +24,16 @@ function click(selector: string): boolean {
   return vi.mocked(fetch).mock.calls.length > wasHandled;
 }
 
+/** On the page of the episode the bar handles this click itself. */
+function clickBarTitle(): void {
+  const title = document.createElement("a");
+  title.className = "sv-bar__title";
+  title.href = "/first/";
+  title.addEventListener("click", (event) => event.preventDefault());
+  document.body.append(title);
+  title.click();
+}
+
 beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
   leave.mockClear();
@@ -132,6 +142,19 @@ describe("while the next page is on its way", () => {
     expect(isBusy()).toBe(false);
   });
 
+  test("the title in the bar leads back to the player, and the reader stays there", async () => {
+    clickBarTitle();
+    expect(isBusy()).toBe(false);
+    deliver(new Response(page("next"), { headers: { "Content-Type": "text/html" } }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect([document.title, location.pathname]).toEqual(["first", "/first/"]);
+    expect([onPage, leave].map((call) => call.mock.calls.length)).toEqual([0, 0]);
+    // A later click on a link counts again.
+    click("a");
+    deliver(new Response(page("next"), { headers: { "Content-Type": "text/html" } }));
+    await vi.waitFor(() => expect(document.title).toBe("next"));
+  });
+
   test("the browser takes over when the page cannot be fetched", async () => {
     deliver(new Response("", { status: 500 }));
     await vi.waitFor(() => expect(leave).toHaveBeenCalled());
@@ -171,26 +194,42 @@ test("back and forward return to where the reader was on each page", async () =>
   expect(scrollTo_).toHaveBeenLastCalledWith({ top: 700, behavior: "instant" });
 });
 
-test("a page whose transition has not begun yet is dropped when the reader goes back", async () => {
-  answer(page("next"));
-  click("a");
-  await vi.waitFor(() => expect(document.title).toBe("next"));
-  onPage.mockClear();
-  let begin = () => {};
-  vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  document.startViewTransition = ((update: () => void) => {
-    const updateCallbackDone = new Promise<void>((resolve) => (begin = () => resolve(update())));
-    return { updateCallbackDone, ready: updateCallbackDone, finished: updateCallbackDone };
-  }) as unknown as typeof document.startViewTransition;
-  answer(page("third"));
-  document.querySelector("a")!.setAttribute("href", "/third/");
-  click("a");
-  await vi.waitFor(() => expect(location.pathname).toBe("/third/"));
-  history.back();
-  await vi.waitFor(() => expect(location.pathname).toBe("/next/"));
-  begin();
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  expect(document.title).toBe("next");
-  expect(onPage).not.toHaveBeenCalled();
-  delete (document as Partial<Document>).startViewTransition;
+describe("a page whose transition has not begun yet", () => {
+  const begin: (() => void)[] = [];
+  beforeEach(async () => {
+    begin.length = 0;
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    document.startViewTransition = ((update: () => void) => {
+      const updateCallbackDone = new Promise<void>((resolve) => begin.push(() => resolve(update())));
+      return { updateCallbackDone, ready: updateCallbackDone, finished: updateCallbackDone };
+    }) as unknown as typeof document.startViewTransition;
+    answer(page("next"));
+    click("a");
+    await vi.waitFor(() => expect(begin).toHaveLength(1));
+    expect(location.pathname).toBe("/first/");
+  });
+  afterEach(() => {
+    delete (document as Partial<Document>).startViewTransition;
+  });
+
+  test("is dropped when the reader goes back", async () => {
+    history.replaceState(null, "", "/before/");
+    answer(page("before"));
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    await vi.waitFor(() => expect(begin).toHaveLength(2));
+    begin[0]!();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect([document.title, location.pathname]).toEqual(["first", "/before/"]);
+    begin[1]!();
+    await vi.waitFor(() => expect(document.title).toBe("before"));
+    expect(onPage.mock.calls).toEqual([[true]]);
+  });
+
+  test("is dropped when the title in the bar leads back to the player", async () => {
+    clickBarTitle();
+    begin[0]!();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect([document.title, location.pathname]).toEqual(["first", "/first/"]);
+    expect(onPage).not.toHaveBeenCalled();
+  });
 });

@@ -33,7 +33,8 @@
   let copied = $state("");
   async function copyMoment() {
     const url = new URL(episode.permalink || location.pathname, location.origin);
-    if (time >= 1) {
+    // Without a time the link means the main audio of the page.
+    if (time >= 1 || episode.isExtra) {
       url.searchParams.set("t", String(Math.floor(time)));
       if (episode.isExtra) url.searchParams.set("audio", String(episode.audioId));
     }

@@ -197,10 +197,15 @@ test("a link copied from a further audio of the page names that audio", async ()
   const extra = { ...episode, audioId: 8, isExtra: true };
   document.body.innerHTML = `<script type="application/json" id="sv-audio-8">${JSON.stringify(extra)}</script><div data-sv-player="8"></div>`;
   mountIslands();
+  flushSync();
+  const button = document.querySelector<HTMLButtonElement>(".sv-tool--text")!;
+  // Without a time the link would mean the main audio.
+  button.click();
   playFrom("8", 81);
   flushSync();
-  document.querySelector<HTMLButtonElement>(".sv-tool--text")!.click();
-  expect(writeText).toHaveBeenCalledWith("http://localhost:3000/fractions/?t=81&audio=8");
+  button.click();
+  const address = "http://localhost:3000/fractions/";
+  expect(writeText.mock.calls).toEqual([[`${address}?t=0&audio=8`], [`${address}?t=81&audio=8`]]);
   vi.unstubAllGlobals();
 });
 
