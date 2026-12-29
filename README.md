@@ -102,6 +102,9 @@ just check             # lint, types, catalog and all tests
 `just check` runs the Python tests twice: with the released django-cast of the lockfile and, through `just test-develop`,
 with its current `develop` branch, which some tests need. The tests of the scripts are in `tests/js`.
 
+`just test-browser` plays missing, damaged and interrupted audio files in Chromium and WebKit, with the built scripts. It is
+not part of `just check`.
+
 German texts live in `cast_svelte/locale`; `just messages` updates the catalog.
 
 ## License

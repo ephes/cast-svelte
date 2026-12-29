@@ -82,6 +82,10 @@ class Player {
   #audio: HTMLAudioElement | undefined;
   /** Where playback begins once the browser knows the file. */
   #startAt: number | undefined;
+  /** The file of the episode that is loaded, counted in its `sources`. */
+  #source = 0;
+  /** Whether this file has played. */
+  #heard = false;
   #savedAt = 0;
   /** Whether the listener played or moved the episode. A link to a moment alone is no progress. */
   #moved = false;
@@ -121,8 +125,9 @@ class Player {
     this.loading = audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
     const attempt = audio.play();
     attempt?.catch((error: DOMException) => {
-      // A newer source or a pause ended this attempt; only its own failure counts.
-      if (error.name === "AbortError" || !this.isCurrent(episode)) return;
+      // A newer source or a pause ended this attempt; only its own failure counts. An unusable file is
+      // also an "error" of the audio element, which knows whether another file is left.
+      if (["AbortError", "NotSupportedError"].includes(error.name) || !this.isCurrent(episode)) return;
       this.loading = false;
       if (error.name !== "NotAllowedError") this.failed = true;
     });
@@ -148,7 +153,6 @@ class Player {
     const audio = this.#audio;
     if (!audio) return;
     audio.pause();
-    audio.replaceChildren();
     audio.removeAttribute("src");
     audio.load();
   }
@@ -158,7 +162,8 @@ class Player {
     this.time = target;
     this.#moved = true;
     const audio = this.#audio;
-    if (audio && audio.readyState >= HTMLMediaElement.HAVE_METADATA) audio.currentTime = target;
+    // After a failure only the next try knows the whole file again.
+    if (audio && !this.failed && audio.readyState >= HTMLMediaElement.HAVE_METADATA) audio.currentTime = target;
     else this.#startAt = target;
     this.#remember();
   }
@@ -194,25 +199,25 @@ class Player {
     this.duration = episode.duration ?? 0;
     const finished = at === undefined && this.duration > 0 && position > this.duration - FINISHED_SECONDS;
     this.time = finished ? 0 : position;
-    this.#startAt = this.time || undefined;
-    const audio = this.#element();
-    audio.replaceChildren(
-      ...episode.sources.map(({ src, type }) => {
-        const source = document.createElement("source");
-        source.src = src;
-        source.type = type;
-        return source;
-      }),
-    );
-    // The browser reports the last unusable source, not the audio element.
-    audio.lastElementChild?.addEventListener("error", () => {
-      if (this.isCurrent(episode)) this.#fail();
-    });
-    audio.load();
+    this.#loadSource(episode, 0);
     this.#describe(episode);
   }
 
-  #fail(): void {
+  /** The files go to `src` one after the other: with <source> elements WebKit reports no error when none works. */
+  #loadSource(episode: Episode, index: number): void {
+    this.#source = index;
+    this.#heard = false;
+    this.#startAt = this.time || undefined;
+    this.#element().src = episode.sources[index]?.src ?? "";
+  }
+
+  #fail(episode: Episode): void {
+    // A file that has played works, so the connection broke. A file that never did may have a working twin.
+    if (!this.#heard && this.#source + 1 < episode.sources.length) {
+      this.#loadSource(episode, this.#source + 1);
+      if (this.loading) this.play(episode);
+      return;
+    }
     this.playing = this.loading = false;
     this.failed = true;
   }
@@ -229,7 +234,7 @@ class Player {
       this.#startAt = undefined;
     });
     audio.addEventListener("playing", () => {
-      this.playing = true;
+      this.playing = this.#heard = true;
       this.loading = this.failed = false;
     });
     audio.addEventListener("waiting", () => (this.loading = !audio.paused));
@@ -239,13 +244,20 @@ class Player {
     });
     audio.addEventListener("ended", () => {
       const ended = this.episode;
+      // WebKit also says "ended", and shortens `audio.duration`, when the connection broke during playback.
+      const length = Math.min(this.duration, ended?.duration ?? Infinity);
+      if (ended && audio.currentTime < length - FINISHED_SECONDS) {
+        this.#heard = true;
+        this.#fail(ended);
+        return;
+      }
       this.playing = false;
       this.time = 0;
       audio.currentTime = 0;
       if (ended) savePosition(ended.audioId, 0);
     });
     audio.addEventListener("error", () => {
-      if (this.episode) this.#fail();
+      if (this.episode) this.#fail(this.episode);
     });
     audio.addEventListener("timeupdate", () => {
       if (this.#startAt !== undefined || !this.episode) return;

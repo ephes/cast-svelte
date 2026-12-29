@@ -49,15 +49,104 @@ test("survives broken storage", () => {
   expect(savedPosition(7)).toBe(0);
 });
 
-test("a failed source is reported and can be tried again", () => {
-  const created = vi.spyOn(document, "createElement");
-  player.play(episode, 20);
-  const source = created.mock.results.map((result) => result.value).find((element) => element.tagName === "SOURCE");
-  source.dispatchEvent(new Event("error"));
-  expect(player.failed).toBe(true);
-  player.play(episode);
-  expect(player.failed).toBe(false);
-  expect(player.time).toBe(20);
+describe("audio files that do not work", () => {
+  const twoFiles = { ...episode, sources: [...episode.sources, { type: "audio/mpeg", src: "http://localhost:3000/7.mp3" }] };
+
+  /** The file loads until one of the returned functions decides its fate, as in a browser. */
+  function slowMedia() {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    let reject = (_: Error) => {};
+    play.mockImplementation(() => new Promise((_, no) => (reject = no)));
+    const audio = () => play.mock.contexts.at(-1) as HTMLAudioElement;
+    return {
+      play,
+      file: () => audio().src.split("/").at(-1),
+      works() {
+        for (const name of ["loadedmetadata", "playing"]) audio().dispatchEvent(new Event(name));
+      },
+      ends(at: number) {
+        audio().currentTime = at;
+        for (const name of ["timeupdate", "pause", "ended"]) audio().dispatchEvent(new Event(name));
+      },
+      async fails() {
+        // WebKit rejects before the event, Chromium with it.
+        reject(new DOMException("", "NotSupportedError"));
+        await Promise.resolve();
+        audio().dispatchEvent(new Event("error"));
+      },
+    };
+  }
+
+  test("the next file plays at the same position", async () => {
+    const media = slowMedia();
+    player.play(twoFiles, 90);
+    expect(media.file()).toBe("7.m4a");
+    await media.fails();
+    expect([media.file(), media.play.mock.calls.length]).toEqual(["7.mp3", 2]);
+    expect([player.time, player.loading, player.failed]).toEqual([90, true, false]);
+  });
+
+  test("the next file waits when the listener has paused", async () => {
+    const media = slowMedia();
+    player.play(twoFiles);
+    player.pause();
+    await media.fails();
+    expect([media.file(), media.play.mock.calls.length]).toEqual(["7.mp3", 1]);
+    expect([player.loading, player.failed]).toEqual([false, false]);
+  });
+
+  test("the failure of the last file is reported, and the next try begins with the first", async () => {
+    const media = slowMedia();
+    player.play(twoFiles, 20);
+    await media.fails();
+    await media.fails();
+    expect([player.failed, player.loading]).toEqual([true, false]);
+    player.play(twoFiles);
+    expect([media.file(), player.failed, player.time]).toEqual(["7.m4a", false, 20]);
+  });
+
+  test("a file that breaks during playback is reported and continues there", async () => {
+    const media = slowMedia();
+    player.play(twoFiles, 90);
+    media.works();
+    await media.fails();
+    expect([media.file(), player.failed, player.playing]).toEqual(["7.m4a", true, false]);
+    player.play(twoFiles);
+    expect([media.file(), player.failed, player.time]).toEqual(["7.m4a", false, 90]);
+  });
+
+  test("a position chosen after a failure counts for the next try", async () => {
+    const media = slowMedia();
+    player.play(twoFiles, 90);
+    media.works();
+    const audio = media.play.mock.contexts.at(-1) as HTMLAudioElement;
+    Object.defineProperty(audio, "readyState", { value: HTMLMediaElement.HAVE_METADATA, configurable: true });
+    media.ends(200);
+    player.skip(30);
+    // The browser cannot go there with what it has.
+    audio.dispatchEvent(new Event("timeupdate"));
+    Reflect.deleteProperty(audio, "readyState");
+    expect([audio.currentTime, player.time]).toEqual([200, 230]);
+    player.play(twoFiles);
+    expect(player.time).toBe(230);
+  });
+
+  test("an end long before the end of the episode is a broken connection, as WebKit reports it", () => {
+    const media = slowMedia();
+    player.play(twoFiles, 90);
+    media.works();
+    media.ends(200);
+    expect([player.failed, player.time, savedPosition(7)]).toEqual([true, 200, 200]);
+    player.play(twoFiles);
+    expect([player.failed, player.time]).toEqual([false, 200]);
+    // Without playback before, for example at a position that a cut off file does not have.
+    media.ends(200);
+    expect([media.file(), player.failed]).toEqual(["7.m4a", true]);
+    player.play(twoFiles);
+    media.works();
+    media.ends(599);
+    expect([player.failed, player.time, savedPosition(7)]).toEqual([false, 0, 0]);
+  });
 });
 
 test("finds the chapter of a moment", () => {

@@ -15,6 +15,8 @@
 - A link to a moment (`?t=754`) also works while an episode is loaded: it moves that one, or waits in another one.
 - A preview with `?theme=svelte` keeps the theme on every link between the pages of the site.
 - The main script runs once also where Django hashes the names of static files.
+- If an audio file is missing or damaged, the player goes on with the next format at the same position. If none works, or
+  the connection breaks during playback, it says so, and the button tries again. In Safari it stayed silent before.
 - The player names the chapter that plays, next to the yellow leaf it has in the mobile.
 - While the position is dragged, time, chapter, mobile and transcript follow the finger.
 - On the page of a post, posters of videos and the picture its text begins with are small copies from the site itself, if

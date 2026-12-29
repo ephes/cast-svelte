@@ -41,6 +41,11 @@ test:
 test-develop:
     uv run --isolated --refresh-package django-cast --with "django-cast @ git+https://github.com/ephes/django-cast@develop" pytest
 
+# Test the shipped player with broken audio files in Chromium and WebKit
+test-browser:
+    uv run --with playwright playwright install chromium webkit
+    CAST_RUN_BROWSER=1 uv run --with playwright pytest tests/test_player_browser.py
+
 # Regenerate the German catalog (django.po) and compile django.mo; commit both (needs GNU gettext)
 messages:
     uv run python scripts/messages.py
