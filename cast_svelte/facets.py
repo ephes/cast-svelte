@@ -91,7 +91,8 @@ def month_facet(filterset: Any, params: QueryDict) -> list[dict[str, Any]]:
     name = "date_facets"
     selected = params.get(name, "")
     years: dict[int, dict[str, Any]] = {}
-    choices = sorted(counted_choices(filterset, name), reverse=True)
+    # django-cast keeps the chosen month also when none of its posts match. It has no leaf then.
+    choices = sorted((choice for choice in counted_choices(filterset, name) if choice[2]), reverse=True)
     most = max((count for _, _, count in choices), default=1)
     for slug, _, count in choices:
         month = parse_date_facets(slug)

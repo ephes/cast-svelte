@@ -117,6 +117,39 @@ test("suggests titles and opens them with the keyboard", async () => {
   remove();
 });
 
+test("Enter searches again once the text of a chosen suggestion was changed", async () => {
+  const suggestions = [{ id: 1, title: "Fractions", url: "#fractions", visible_date: "2026-01-02T10:00:00Z" }];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ suggestions })));
+  document.body.innerHTML = "<form><span><input type=search></span></form>";
+  const input = document.querySelector("input")!;
+  const remove = suggestTitles(input, "/suggest/");
+  flushSync();
+  const type = (text: string) => {
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+  };
+  const press = (key: string) => {
+    const event = new KeyboardEvent("keydown", { key, cancelable: true });
+    input.dispatchEvent(event);
+    flushSync();
+    return event.defaultPrevented;
+  };
+  for (const changed of ["f", "fra"]) {
+    type("fr");
+    await vi.waitFor(() => expect(input.getAttribute("aria-expanded")).toBe("true"));
+    press("ArrowDown");
+    expect(input.hasAttribute("aria-activedescendant")).toBe(true);
+    type(changed);
+    expect(press("Enter")).toBe(false);
+    expect(input.hasAttribute("aria-activedescendant")).toBe(false);
+  }
+  // The text is too short for suggestions now.
+  type("f");
+  await vi.waitFor(() => expect(input.getAttribute("aria-expanded")).toBe("false"));
+  expect(press("Enter")).toBe(false);
+  remove();
+});
+
 test("suggested titles and the bar stay in the previewed theme", async () => {
   document.body.dataset.svPage = "svelte";
   history.replaceState(null, "", "/show/?theme=svelte");
@@ -156,6 +189,46 @@ test("a copied link names the moment", async () => {
   expect(writeText.mock.calls).toEqual([[address], [`${address}?t=130`]]);
   await vi.waitFor(() => expect(button.textContent).toBe("Link copied"));
   vi.unstubAllGlobals();
+});
+
+test("a link copied from a further audio of the page names that audio", async () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const extra = { ...episode, audioId: 8, isExtra: true };
+  document.body.innerHTML = `<script type="application/json" id="sv-audio-8">${JSON.stringify(extra)}</script><div data-sv-player="8"></div>`;
+  mountIslands();
+  playFrom("8", 81);
+  flushSync();
+  document.querySelector<HTMLButtonElement>(".sv-tool--text")!.click();
+  expect(writeText).toHaveBeenCalledWith("http://localhost:3000/fractions/?t=81&audio=8");
+  vi.unstubAllGlobals();
+});
+
+test.each([
+  ["on the page of the episode", "/fractions/?theme=svelte", {}, true],
+  ["in a new tab", "/fractions/", { metaKey: true }, false],
+  ["on another page with the same audio", "/show/", {}, false],
+])("the title in the bar leads back to the player instead of loading the page again: %s", async (_, address, keys, stays) => {
+  history.replaceState(null, "", address);
+  document.body.innerHTML = [8, 7]
+    .map((id) => `<div data-sv-player="${id}" id="p${id}"><button class="sv-play"></button></div>`)
+    .join("");
+  const bar = mount(Bar, { target: document.body });
+  player.play(episode);
+  flushSync();
+  const scrolled: string[] = [];
+  Element.prototype.scrollIntoView = function () {
+    scrolled.push(this.id);
+  };
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true, ...keys });
+  // jsdom cannot open links.
+  let wasPrevented = false;
+  window.addEventListener("click", () => ((wasPrevented = click.defaultPrevented), click.preventDefault()), { once: true });
+  document.querySelector(".sv-bar__title")!.dispatchEvent(click);
+  expect(wasPrevented).toBe(stays);
+  expect(scrolled).toEqual(stays ? ["p7"] : []);
+  expect(document.activeElement === document.querySelector("#p7 .sv-play")).toBe(stays);
+  await unmount(bar);
 });
 
 test("the controls continue where the listener stopped after the bar was closed", () => {

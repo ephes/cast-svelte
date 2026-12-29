@@ -17,6 +17,8 @@ export interface Episode {
   sources: { type: string; src: string }[];
   chapters: Chapter[];
   transcript: { url: string } | null;
+  /** A further audio in the text, not the one the page is about. */
+  isExtra?: boolean;
 }
 
 const STORE = "cast-svelte:player";
@@ -120,6 +122,7 @@ class Player {
     else if (this.failed) this.#load(episode, at ?? this.time);
     else if (at !== undefined) this.seek(at);
     this.#moved = true;
+    if (at !== undefined) this.#remember(true);
     const audio = this.#element();
     this.failed = false;
     this.loading = audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
@@ -165,7 +168,7 @@ class Player {
     // After a failure only the next try knows the whole file again.
     if (audio && !this.failed && audio.readyState >= HTMLMediaElement.HAVE_METADATA) audio.currentTime = target;
     else this.#startAt = target;
-    this.#remember();
+    this.#remember(true);
   }
 
   skip(seconds: number): void {
@@ -268,9 +271,10 @@ class Player {
     return audio;
   }
 
-  #remember(): void {
+  /** Media events also report zero before an episode is where it should be. Only a jump there is a wish. */
+  #remember(isJump = false): void {
     const episode = this.episode;
-    if (!episode || !this.#moved || this.time < 1) return;
+    if (!episode || !this.#moved || (this.time < 1 && !isJump)) return;
     this.#savedAt = this.time;
     savePosition(episode.audioId, Math.floor(this.time));
   }

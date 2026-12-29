@@ -116,12 +116,16 @@ export function playFrom(audioId: string | undefined, time: number): void {
 
 /**
  * A link with `?t=` opens the episode at this moment. Playing needs a click: browsers block sound before one.
+ * `?audio=` names a further audio of the page.
  * Going back to such an address is no such wish: the loaded episode stays where it is.
  */
 export function openMoment(isHistory: boolean): void {
   player.linked = undefined;
-  const time = parseTime(new URLSearchParams(location.search).get("t"));
-  const target = document.querySelector<HTMLElement>("[data-sv-player]");
+  const params = new URLSearchParams(location.search);
+  const time = parseTime(params.get("t"));
+  const audioId = params.get("audio");
+  const players = [...document.querySelectorAll<HTMLElement>("[data-sv-player]")];
+  const target = audioId ? players.find((player) => player.dataset.svPlayer === audioId) : players[0];
   if (time === undefined || !target) return;
   const episode = readEpisode(target.dataset.svPlayer);
   if (episode && !(isHistory && player.isCurrent(episode))) player.open(episode, time);

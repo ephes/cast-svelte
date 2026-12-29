@@ -2,8 +2,8 @@
  * Keep an episode playing while the reader moves through the site.
  *
  * Without a running episode links work as in any website. With one, a link to
- * another page of this theme replaces only the content of the page, so the
- * audio element survives. Anything unusual (another theme, a file, an error,
+ * another page of this theme, or a search, replaces only the content of the
+ * page, so the audio element survives. Anything unusual (another theme, a file, an error,
  * a page with scripts of its own) is opened by the browser as usual.
  */
 
@@ -58,6 +58,15 @@ export function linkTarget(event: MouseEvent): URL | undefined {
   if (url.origin !== location.origin) return;
   // A place on this page.
   if (url.hash && url.pathname === location.pathname && url.search === location.search) return;
+  return url;
+}
+
+/** The address that the search form of a list asks for. */
+function searchTarget(event: SubmitEvent): URL | undefined {
+  const form = event.target;
+  if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !form.matches(".sv-search")) return;
+  const url = new URL(location.pathname, location.origin);
+  for (const [name, value] of new FormData(form)) if (typeof value === "string") url.searchParams.append(name, value);
   return url;
 }
 
@@ -171,12 +180,16 @@ export function setUpNavigation(navigation: Navigation): void {
   shownEntry = nameEntry();
   shownPlace = scrollY;
   document.addEventListener("scroll", () => (shownPlace = scrollY), { passive: true });
-  document.addEventListener("click", (event) => {
-    if (!navigation.isActive()) return;
-    const url = linkTarget(event);
+  const follow = (event: Event, url: URL | undefined) => {
     if (!url) return;
     event.preventDefault();
     void open(url, track);
+  };
+  document.addEventListener("click", (event) => {
+    if (navigation.isActive()) follow(event, linkTarget(event));
+  });
+  document.addEventListener("submit", (event) => {
+    if (navigation.isActive()) follow(event, searchTarget(event));
   });
   window.addEventListener("popstate", (event) => {
     if (shown === location.pathname + location.search) {

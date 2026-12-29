@@ -17,8 +17,9 @@ to the sections, and it leans towards the one being read.
 
 - Blog and podcast overviews with search, categories, tags, months and order as plain links
 - Posts with images, galleries, code and video; episodes with player, chapters, transcript and contributors
-- An episode keeps playing while the reader moves through the site
-- Links to a moment (`?t=754`, `?t=12:34`), playback speed, remembered positions, media keys and lock screen
+- An episode keeps playing while the reader moves through the site or searches it
+- Links to a moment (`?t=754`, `?t=12:34`), also of a further audio in the text (`?t=754&audio=8`)
+- Playback speed, remembered positions, media keys and lock screen
 - A page to subscribe: podcast apps, feeds, newsletter
 - Comments of django-cast, including replies, editing and the moderation notice
 - Light, dark or the device's setting; the choice is shared with django-cast's other themes
@@ -102,8 +103,8 @@ just check             # lint, types, catalog and all tests
 `just check` runs the Python tests twice: with the released django-cast of the lockfile and, through `just test-develop`,
 with its current `develop` branch, which some tests need. The tests of the scripts are in `tests/js`.
 
-`just test-browser` plays missing, damaged and interrupted audio files in Chromium and WebKit, with the built scripts. It is
-not part of `just check`.
+`just test-browser` plays missing, damaged and interrupted audio files in Chromium and WebKit, with the built scripts, and
+tries links to moments, the search and the bar during playback. It is not part of `just check`.
 
 German texts live in `cast_svelte/locale`; `just messages` updates the catalog.
 

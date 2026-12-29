@@ -19,9 +19,11 @@ export function parseTime(value: string | null): number | undefined {
   return Number(units[1] ?? 0) * 3600 + Number(units[2] ?? 0) * 60 + Number(units[3] ?? 0);
 }
 
-/** The address of this moment on the current page. */
-export function momentUrl(seconds: number): string {
+/** The address of this moment on the current page. A further audio of the page is named by its id. */
+export function momentUrl(seconds: number, extraAudioId?: number): string {
   const params = new URLSearchParams(location.search);
   params.set("t", String(Math.floor(seconds)));
+  if (extraAudioId) params.set("audio", String(extraAudioId));
+  else params.delete("audio");
   return `?${params}`;
 }

@@ -31,7 +31,7 @@
         <ol data-sv-chapters="{{ audio.pk }}">
           {% svelte_chapters payload as chapters %}
           {% for chapter in chapters %}
-            <li class="{{ chapter.color }}"><a href="{% svelte_moment chapter.start %}" data-sv-seek="{{ chapter.seek }}"><span>{{ chapter.title }}</span> <time datetime="{{ chapter.start|svelte_iso_duration }}">{{ chapter.start|svelte_duration }}</time></a></li>
+            <li class="{{ chapter.color }}"><a href="{% svelte_moment chapter.start payload=payload %}" data-sv-seek="{{ chapter.seek }}"><span>{{ chapter.title }}</span> <time datetime="{{ chapter.start|svelte_iso_duration }}">{{ chapter.start|svelte_duration }}</time></a></li>
           {% endfor %}
         </ol>
       </details>

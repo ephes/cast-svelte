@@ -58,7 +58,7 @@ test("a link to a moment moves the running episode, going back to that address d
   await vi.waitFor(() => expect(document.title).toBe("First"));
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect([location.search, player.time]).toEqual(["?t=2:05", 300]);
-  const link = document.querySelector("a")!;
+  const link = document.querySelector<HTMLAnchorElement>("#sv-main a")!;
   link.setAttribute("href", "/fractions/?t=65");
   link.click();
   await vi.waitFor(() => expect(player.time).toBe(65));

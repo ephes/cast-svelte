@@ -29,8 +29,8 @@
       "_client-CDrNC4Lc.js"
     ]
   },
-  "_time-drt-6Ffz.js": {
-    "file": "time-drt-6Ffz.js",
+  "_time-RC-MmmZP.js": {
+    "file": "time-RC-MmmZP.js",
     "name": "time",
     "imports": [
       "_client-CDrNC4Lc.js",
@@ -46,24 +46,24 @@
     "src": "fonts/truculenta-narrow.woff2"
   },
   "js/Transcript.svelte": {
-    "file": "Transcript-C-oDLYh3.js",
+    "file": "Transcript-Dp9YEwBG.js",
     "name": "Transcript",
     "src": "js/Transcript.svelte",
     "isDynamicEntry": true,
     "imports": [
       "_texts-EWgKJELE.js",
       "_client-CDrNC4Lc.js",
-      "_time-drt-6Ffz.js"
+      "_time-RC-MmmZP.js"
     ]
   },
   "js/islands.svelte.ts": {
-    "file": "islands.svelte-DlfkQ_xi.js",
+    "file": "islands.svelte-B9ga7yDE.js",
     "name": "islands.svelte",
     "src": "js/islands.svelte.ts",
     "isDynamicEntry": true,
     "imports": [
       "_client-CDrNC4Lc.js",
-      "_time-drt-6Ffz.js",
+      "_time-RC-MmmZP.js",
       "_texts-EWgKJELE.js",
       "_Icon-CVu0-iZS.js",
       "_preview-rf2EDP89.js",
@@ -82,7 +82,7 @@
     ]
   },
   "js/main.ts": {
-    "file": "main-BOD6rl3k.js",
+    "file": "main-OhKRviBE.js",
     "name": "main",
     "src": "js/main.ts",
     "isEntry": true,
@@ -112,7 +112,7 @@
     ]
   },
   "js/suggestions.ts": {
-    "file": "suggestions-CsgmZF8h.js",
+    "file": "suggestions-BqhrG34C.js",
     "name": "suggestions",
     "src": "js/suggestions.ts",
     "isDynamicEntry": true,

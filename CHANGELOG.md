@@ -13,6 +13,14 @@
 - An opened transcript keeps its place while its text loads, so the page below does not move.
 - Episodes keep playing across pages, and going back or forward returns to where the reader was.
 - A link to a moment (`?t=754`) also works while an episode is loaded: it moves that one, or waits in another one.
+- A link copied from a further audio in the text names it (`?t=754&audio=8`), as do its chapters and its transcript. Without
+  a name, the link means the main audio of the page. Before, it always opened the first player at that moment.
+- A search during playback no longer stops the episode.
+- The title in the bar leads back to the player on the page of the episode. It loaded the page again before, and a comment
+  that was being written was lost.
+- A jump to the start of an episode counts, also when the player is closed right after it.
+- Enter searches again after the text of a chosen suggestion was changed.
+- A chosen month without a match, for example together with a search, shows an empty list and no longer an error page.
 - A preview with `?theme=svelte` keeps the theme on every link between the pages of the site.
 - The main script runs once also where Django hashes the names of static files.
 - If an audio file is missing or damaged, the player goes on with the next format at the same position. If none works, or

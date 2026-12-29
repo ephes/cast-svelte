@@ -79,7 +79,7 @@
           {#each turn.lines as cue, line (line)}
             <a
               class="sv-line"
-              href={momentUrl(cue.start)}
+              href={momentUrl(cue.start, episode.isExtra ? episode.audioId : undefined)}
               aria-current={cue === now ? "true" : undefined}
               title={t("Play from %(time)s", { time: formatTime(cue.start) })}
               onclick={(event) => playLine(event, cue)}>{cue.text}</a

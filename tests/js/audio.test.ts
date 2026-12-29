@@ -25,6 +25,32 @@ test("continues where the listener stopped", () => {
   expect(player.time).toBe(130);
 });
 
+test("a jump to the start counts, also right before the player is closed", () => {
+  const jumps = [
+    () => player.seek(0),
+    () => player.skip(-200),
+    // From a chapter or the slider while the episode is not loaded.
+    () => (player.close(), player.play(episode, 0)),
+  ];
+  for (const jump of jumps) {
+    player.play(episode, 130);
+    player.pause();
+    expect(savedPosition(7)).toBe(130);
+    jump();
+    player.close();
+    expect(savedPosition(7)).toBe(0);
+  }
+});
+
+test("a time of zero that nobody chose keeps the remembered position", () => {
+  player.play(episode, 130);
+  player.close();
+  player.open(episode, 0);
+  player.play(episode);
+  player.pause();
+  expect(savedPosition(7)).toBe(130);
+});
+
 test("starts a finished episode again", () => {
   player.play(episode, 595);
   player.close();

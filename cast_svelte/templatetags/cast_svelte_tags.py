@@ -303,6 +303,8 @@ def svelte_player(context: Context, audio: Any, page: Any, is_main: bool = False
     payload = build_player_payload(audio, post=post, request=request, permalink=getattr(page, "page_url", "") or "")
     if is_main or not payload["title"]:
         payload["title"] = page.title
+    # Links to moments of a further audio name it, because `?t=` alone means the main one of the page.
+    payload["isExtra"] = not is_main
     payload["show"] = getattr(context.get("blog"), "title", "")
     payload["poster"] = svelte_absolute(context, context.get("cover_image_url") or "")
     # Without an id the transcript endpoint cannot check who may read it: a preview of an unsaved page.
@@ -317,11 +319,12 @@ def svelte_audio_element_id(audio_id: str) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def svelte_moment(context: Context, seconds: float | str, url: str = "") -> str:
+def svelte_moment(context: Context, seconds: float | str, url: str = "", payload: dict[str, Any] | None = None) -> str:
     """A link to this moment of the episode, on this page or on another one: ``?t=754``, also in a preview."""
     if not url:
         preview = f"theme={THEME}&" if is_theme_preview(context.get("request")) else ""
-        return f"?{preview}t={int(seconds)}"
+        extra = f"&audio={payload['audioId']}" if payload and payload["isExtra"] else ""
+        return f"?{preview}t={int(seconds)}{extra}"
     address = svelte_link(context, url)
     # A line of a transcript can come without a time.
     return address if seconds == "" else f"{address}{'&' if '?' in address else '?'}t={int(seconds)}"

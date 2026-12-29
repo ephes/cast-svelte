@@ -3,7 +3,7 @@ import { player } from "../../cast_svelte/static/src/js/audio.svelte";
 import { mountIslands, openMoment, playFrom, unmountIslands } from "../../cast_svelte/static/src/js/islands.svelte";
 import { episode, fakeMedia } from "./setup";
 
-const other = { ...episode, audioId: 8, title: "Decimals" };
+const other = { ...episode, audioId: 8, title: "Decimals", isExtra: true };
 const time = () => document.querySelector("[data-sv-player] .sv-player__times span")!.textContent;
 
 beforeEach(() => {
@@ -50,6 +50,24 @@ test("a link to a moment moves the running episode, going back does not", () => 
   openMoment(true);
   flushSync();
   expect(time()).toBe("5:00");
+});
+
+test.each([
+  ["?t=81&audio=8", 8, 81],
+  ["?t=81&audio=7", 7, 81],
+  // Links from before had no id, and they mean the audio that the page is about.
+  ["?t=81", 7, 81],
+])("the link %s opens the audio it names", (address, audioId, seconds) => {
+  document.querySelector("[data-sv-player]")!.insertAdjacentHTML("afterend", `<div data-sv-player="8"></div>`);
+  history.replaceState(null, "", address);
+  openMoment(false);
+  expect([player.episode?.audioId, player.time]).toEqual([audioId, seconds]);
+});
+
+test("a link to an audio that the page does not have moves no other one", () => {
+  history.replaceState(null, "", "?t=81&audio=99");
+  openMoment(false);
+  expect(player.episode).toBeNull();
 });
 
 test("a link to a moment of another episode waits while one is running", () => {

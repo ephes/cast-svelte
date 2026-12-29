@@ -13,6 +13,18 @@
   const time = $derived(episode ? (player.shownTime(episode) ?? 0) : 0);
   const chapter = $derived(episode?.chapters[chapterAt(episode.chapters, time)]?.title);
 
+  /** On the page of the episode, opening it again would lose a comment that is being written. */
+  function backToPlayer(event: MouseEvent) {
+    if (!episode?.permalink || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (new URL(episode.permalink, location.href).pathname !== location.pathname) return;
+    const controls = document.querySelector(`[data-sv-player="${episode.audioId}"]`);
+    if (!controls) return;
+    event.preventDefault();
+    // The section around them has no box of its own in a wide window.
+    controls.scrollIntoView();
+    controls.querySelector<HTMLElement>(".sv-play")?.focus({ preventScroll: true });
+  }
+
   $effect(() => {
     document.documentElement.classList.toggle("sv-has-bar", !!episode);
   });
@@ -25,7 +37,7 @@
     </button>
     <div class="sv-bar__text">
       {#if episode.permalink}
-        <a class="sv-bar__title" href={keepPreview(episode.permalink)}>{episode.title}</a>
+        <a class="sv-bar__title" href={keepPreview(episode.permalink)} onclick={backToPlayer}>{episode.title}</a>
       {:else}
         <span class="sv-bar__title">{episode.title}</span>
       {/if}

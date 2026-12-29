@@ -64,6 +64,10 @@
     };
     const onInput = () => {
       clearTimeout(timer);
+      // What was found or chosen belongs to the text before.
+      request?.abort();
+      request = undefined;
+      active = -1;
       timer = window.setTimeout(search, DELAY_MS);
     };
     const onKeydown = (event: KeyboardEvent) => {
@@ -76,7 +80,7 @@
         // -1 is the field itself.
         active = ((active + 1 + step + found.length + 1) % (found.length + 1)) - 1;
         open = true;
-      } else if (event.key === "Enter" && open && active >= 0) {
+      } else if (event.key === "Enter" && shown && active >= 0) {
         event.preventDefault();
         list?.querySelectorAll("a")[active]?.click();
       }

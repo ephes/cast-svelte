@@ -33,7 +33,10 @@
   let copied = $state("");
   async function copyMoment() {
     const url = new URL(episode.permalink || location.pathname, location.origin);
-    if (time >= 1) url.searchParams.set("t", String(Math.floor(time)));
+    if (time >= 1) {
+      url.searchParams.set("t", String(Math.floor(time)));
+      if (episode.isExtra) url.searchParams.set("audio", String(episode.audioId));
+    }
     try {
       await navigator.clipboard.writeText(url.href);
       copied = t("Link copied");

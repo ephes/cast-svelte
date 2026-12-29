@@ -52,6 +52,34 @@ test("leaves links alone while nothing plays, and files, other sites and places 
   expect(click("a")).toBe(false);
 });
 
+describe("the search form", () => {
+  function submit(attributes = 'class="sv-search" method="get"'): boolean {
+    document.querySelector("#sv-main")!.innerHTML = `<form ${attributes}><input type="hidden" name="date_facets" value="2026-01">
+      <input type="search" name="search" value="a & b"><button>Search</button></form>`;
+    const event = new SubmitEvent("submit", { bubbles: true, cancelable: true });
+    document.addEventListener("submit", (last) => last.preventDefault(), { once: true });
+    const wasHandled = vi.mocked(fetch).mock.calls.length;
+    document.querySelector("form")!.dispatchEvent(event);
+    return vi.mocked(fetch).mock.calls.length > wasHandled;
+  }
+
+  test("keeps the page alive and the filters", async () => {
+    history.replaceState(null, "", "/first/?page=3");
+    answer(page("found"));
+    expect(submit()).toBe(true);
+    await vi.waitFor(() => expect(onPage).toHaveBeenCalledWith(false));
+    expect(document.title).toBe("found");
+    expect(location.pathname + location.search).toBe("/first/?date_facets=2026-01&search=a+%26+b");
+  });
+
+  test("is left to the browser while nothing plays, as are other forms always", () => {
+    answer(page("found"));
+    expect(submit('method="post"')).toBe(false);
+    active = false;
+    expect(submit()).toBe(false);
+  });
+});
+
 test.each([
   ["another theme", page("next", "", "vue"), undefined],
   ["a page with its own script", page("next", "<script src='/other.js'></script>"), undefined],

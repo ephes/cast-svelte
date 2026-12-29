@@ -111,6 +111,19 @@ def test_search_and_filters_work_as_links_and_a_form(client, episode):
     assert 'aria-current="true"' in one(r"<h2>Months</h2>.*?</section>", html)
 
 
+def test_a_month_without_a_match_keeps_the_list_and_can_be_removed(client, episode):
+    month = f"{episode.visible_date:%Y-%m}"
+    html = get(client, episode.blog.url, date_facets=month, search="nothing like this")
+    assert "No post matches" in html
+    assert f'<input type="hidden" name="date_facets" value="{month}">' in html
+    active = one(r'<p class="sv-active">.*?</p>', html)
+    assert 'href="?search=nothing+like+this"' in active and f'href="?date_facets={month}"' in active
+
+    html = get(client, episode.blog.url, date_facets="2019-02")
+    assert "No post matches" in html
+    assert re.search(r'href="\?"[^>]*><span class="sv-hidden">Remove: </span>February 2019</a>', html)
+
+
 def test_overview_needs_the_same_queries_for_more_episodes(client, episode):
     def count():
         client.get(episode.blog.url)
@@ -306,6 +319,7 @@ def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):
     bonus = Audio(user=episode.owner, title="Bonus", mp3=devdata.create_mp3_file())
     bonus.save(duration=False, cache_file_sizes=False)
     devdata.create_transcript(audio=bonus, podlove={"transcripts": []})
+    ChapterMark.objects.create(audio=bonus, start="00:01:21", title="Bonus chapter")
     body = devdata.add_audio_to_body(body=devdata.create_python_body(), audio=bonus)
     episode.body = json.dumps(devdata.add_audio_to_body(body=body, audio=episode.podcast_audio))
     episode.save()
@@ -314,6 +328,11 @@ def test_a_bonus_track_in_the_text_keeps_its_own_player(client, episode):
         html = get(client, url)
         assert html.count(f'data-sv-player="{bonus.pk}"') == 1
         assert html.count(f'id="sv-audio-{episode.podcast_audio_id}"') == 1
+        # Links to its moments name it, those of the episode need no name.
+        assert f'<a href="?t=81&amp;audio={bonus.pk}" data-sv-seek="81">' in html
+        for audio, is_extra in ((bonus, True), (episode.podcast_audio, False)):
+            payload = json.loads(one(rf'<script id="sv-audio-{audio.pk}"[^>]*>(.*?)</script>', html))
+            assert payload["isExtra"] is is_extra
     # Only the episode has a page for its transcript.
     page_url = reverse("cast:episode-transcript", args=[episode.blog.slug, episode.slug])
     assert get(client, episode.url).count(page_url) == 1
